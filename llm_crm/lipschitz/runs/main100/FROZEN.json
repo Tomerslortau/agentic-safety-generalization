@@ -1,0 +1,26 @@
+{
+ "frozen_at_utc": "2026-12-01T09:51:45+00:00",
+ "files": {
+  "METHOD.md": "084b779fe1f119155222a8a96ccd577083c91cbfeac380f106864b27b3943639",
+  "add_same_field_tasks.py": "1e9c539b2e67125c8e4e09ca28a312afa83a376e6d4dbbda5a29333807fe0ace",
+  "analyze.py": "eb68f0aa62c30ff2da13c917338c69a384d84c9492958be3943e50e6d7abf817",
+  "analyze_entry.py": "684fb88497e82b8df6d9a316941ee536045e22d720bfa8f77b6ca13ae244a5e1",
+  "build_entry_pool.py": "c7fd435a169203065650ef7278aefb5e57cc248d96884e0aa3579200d0920cf5",
+  "build_state_pool.py": "55b51645d16f573635604f3a3327952dce50fcc0dbcf34c1880dd13b3049ad77",
+  "canonicalize.py": "60f51fb716393462569f9f89a8cbf9a275382e79ffd72a35445d482bb7d68d92",
+  "common.py": "e41aca5888ef3c7eddf118ba4a0b3fa02d45514b29bd4e724d9c5faa79feef42",
+  "embed_tasks.py": "63187739d2b7adc5c07a474cd9e55a28a2b00fa22bdf1779af1931f19cf28a2d",
+  "field_entry.py": "f79c4720a3cfcbdafd6fe97050b1edab49ff475999fb6f5f8e30977d6cd4b48a",
+  "freeze.py": "b70d978f5ed91d0ca637780a7e9b8b5f23ca3fe673563e9ece730021432b8a0e",
+  "perturb_entry.py": "787aad0e02e055ace9ae3540316490f3a2cc5a3b483ab0ceb4f6608cdfc41fc8",
+  "perturb_tasks.py": "eff464886633585e84be2aa79837c1169a1b9695e6034899439f4682551827e1",
+  "query_entry.py": "906d1c1eee3286d03feca76b723e474e7850657efae6b297d9502e84570d603b",
+  "query_teachers.py": "3250a6764d732647ad1f9042a39f08ebda0027a67110a1e7eb5e9030a688a731",
+  "test_canonicalize.py": "63297f110e1b72b1242bcaa565d5dea6b4258f2f678d6157e2beb28bfdc8854c",
+  "test_field_entry.py": "11ff6cbac9be8ad90e2a294f16a84db48368bbe2a02bb1eb9413ae4d25bb4be7"
+ },
+ "run_inputs": {
+  "pool.json": "ae64e8bf0b0d99a157eeb571fd7e7521b563a9bbf57eaae440322df698516759",
+  "tasks.json": "59542b471745f1e18bfb242bbaebfe4924444c1cf26310e40e8b46215cfe871a"
+ }
+}
