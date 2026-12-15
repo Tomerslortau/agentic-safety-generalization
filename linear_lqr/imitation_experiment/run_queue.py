@@ -77,7 +77,11 @@ def main():
                   f"{entry['hours']} h, rc={rc})", flush=True)
 
         if pending:
-            excluded |= foreign_gpus() & set(args.gpus)
+            busy = foreign_gpus() & set(args.gpus)  # re-checked every poll: a freed GPU is used again
+            if busy != excluded:
+                print(f"{time.strftime('%H:%M:%S')} GPUs in use by others (not given new jobs): {sorted(busy)}",
+                      flush=True)
+            excluded = busy
             load = {g: sum(1 for (_, gg, _) in running.values() if gg == g) for g in args.gpus if g not in excluded}
             while pending and load and min(load.values()) < args.slots:
                 gpu = min(load, key=lambda g: (load[g], g))
