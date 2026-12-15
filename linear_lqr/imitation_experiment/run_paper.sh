@@ -30,6 +30,12 @@ case $STAGE in
   train)
     shift 2
     mkdir -p "$WORK"
+    # The databases must be complete (meta.json is written last); wait for them if needed.
+    for s in 14 48 99; do for m in 10 15 20; do
+      until [ -f "$WORK/data/seed_$s/n$m/meta.json" ]; do
+        echo "$(date +%H:%M:%S) waiting for database seed_$s/n$m"; sleep 60
+      done
+    done; done
     $PYTHON "$HERE/paper_settings.py" imitation "$WORK"
     $PYTHON "$HERE/run_queue.py" --jobs "$WORK/jobs_imitation.tsv" --log-dir "$WORK/logs/imitation" \
         --gpus "$@" --slots "${SLOTS:-4}"
