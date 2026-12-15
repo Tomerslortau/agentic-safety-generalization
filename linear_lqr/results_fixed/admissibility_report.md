@@ -34,3 +34,24 @@ already used the paper's constants; the imitation code used floor 1e-3, cap 3, b
 
 Committed `data_sample/seed_48/n5` (pre-fix, 2,500 tasks): 2,348 (93.9%) stored K_hinf have J > J(K_lqr).
 Regenerated with the fix (same seed, same tasks): 0 (0.0%); audit max abs(J/gamma^2 - 1) = 1.3e-4.
+
+## Step 4 audit, Lipschitz experiment (rerun of 2026-12-15)
+
+All 240 systems: 0 infeasible tasks. Per-system maximum over 50 audited tasks of abs(J(K_safe)/gamma^2 - 1): median
+6.7e-4 (m = 4) and 9.6e-4 (m = 8); 90% of systems below 3.0e-3.
+
+Four systems have one audited task above tolerance; all four contain tasks whose gamma search ended at its floor
+gamma = 1e-2 (the paper's starting value). For such a task the true optimum lies below the floor, the search
+returns the floor, and J(K_safe) < gamma^2 by construction (J/gamma^2 of about 0.04 for an optimum near 2e-3), so
+the deviation reflects the search range, not the solver. Their ratios are unchanged without the floor tasks, and
+they stay in the results:
+
+| system | audited tasks above tol | max abs(J/gamma^2 - 1) | tasks at the gamma floor | ratio | ratio without floor tasks |
+|---|---|---|---|---|---|
+| m=4_A=0.1_B=0.9_Rinv=1_D=1_seed=4 | 1 | 0.402 | 3 | 106.9 | 106.9 |
+| m=8_A=0.5_B=0.6_Rinv=1_D=1_seed=0 | 1 | 0.213 | 2 | 8.68 | 8.68 |
+| m=8_A=0.3_B=0.9_Rinv=1_D=1_seed=3 | 1 | 0.275 | 2 | 39.34 | 39.34 |
+| m=8_A=0.1_B=0.3_Rinv=2_D=1_seed=0 | 1 | 0.956 | 7 | 113.8 | 113.8 |
+
+Tasks at the gamma floor overall: 92 (m = 4, in 51 systems) and 481 (m = 8, in 108 systems), the same counts as in
+the November run; no floor task changes any system's ratio.
