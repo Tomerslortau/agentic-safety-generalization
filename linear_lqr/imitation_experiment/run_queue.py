@@ -7,8 +7,10 @@ continues where it stopped (the training scripts resume from their checkpoints).
 Jobs start in file order on the GPU with the fewest running jobs (at most --slots per
 GPU). The command runs with CUDA_VISIBLE_DEVICES set to that GPU, so it should use
 GPU 0; stdout/stderr go to <log-dir>/<name>.log. Before each launch the GPU is checked
-for processes of other users; a GPU someone else uses is not given new jobs. Status
-is written to <log-dir>/queue_status.json. Failed jobs are reported, not retried.
+for processes of other users; a GPU someone else uses gets no new jobs until it is free,
+unless the file <log-dir>/ALLOW_SHARED_GPUS exists (checked at every poll; create it only
+with the other user's or the GPU owner's agreement). Status is written to
+<log-dir>/queue_status.json. Failed jobs are reported, not retried.
 """
 
 import argparse
@@ -77,7 +79,9 @@ def main():
                   f"{entry['hours']} h, rc={rc})", flush=True)
 
         if pending:
-            busy = foreign_gpus() & set(args.gpus)  # re-checked every poll: a freed GPU is used again
+            # Re-checked every poll: a freed GPU is used again.
+            shared_ok = os.path.exists(os.path.join(args.log_dir, "ALLOW_SHARED_GPUS"))
+            busy = set() if shared_ok else foreign_gpus() & set(args.gpus)
             if busy != excluded:
                 print(f"{time.strftime('%H:%M:%S')} GPUs in use by others (not given new jobs): {sorted(busy)}",
                       flush=True)
