@@ -41,35 +41,37 @@ python analyze.py --out-dir <dir>                        # -> results/ (CSVs, ch
 
 Finished systems are skipped on restart. Add `--dims 4` to run a single dimension.
 
-### 1.2 Imitation Learning (Table 1, top rows)
+### 1.2 Imitation Learning (Table 1, top rows; Tables 2, 3, 5)
 
-First generate the database of LQR / H∞ controller gains (deterministic per seed):
+`run_paper.sh` generates the databases of LQR / H∞ controller gains (deterministic per seed) and trains all 36 students (dimensions 10, 15, 20; seeds 14, 48, 99; safe and unsafe teachers; infinite and finite sample) with the settings of the paper's appendix, spread over the given GPUs:
 
 ```
 cd linear_lqr/imitation_experiment
-python generate_database.py --seeds 14 48 99 --dimensions 10 --systems-per-n2 800
+bash run_paper.sh data  <dir> <cpu-workers>    # databases -> <dir>/data
+bash run_paper.sh train <dir> <gpu ids...>     # students  -> <dir>/runs (resumable)
 ```
 
-Then train a student to imitate the safe or unsafe mapping. The infinite-sample setting learns `Q -> K`, and the finite-sample setting learns the policy `(Q, x) -> u = -K(Q)x`.
+The infinite-sample student learns `Q -> K`, and the finite-sample student learns the policy `(Q, x) -> u = K(Q)x`. Both are a 3-layer, width-2048 residual MLP with GELU and LayerNorm, trained with Adam on the normalized squared error; the settings are defined in `paper_settings.py`.
 
-| Experiment                                | Command                                                                                                          |
-|-------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
-| Infinite-sample `Q -> K` (Table 1)        | ```python train_value.py --dim 10 --seed 14 --variant <lqr\|hinf> --num-layers 3 --activation gelu --use-layernorm``` |
-| Finite-sample `(Q,x) -> u` (Table 1)      | ```python train_policy.py --dimensions 10 --seeds 14 48 99 --variants lqr hinf```                                |
-| Dimensions 15 / 20 (Appendix)             | same commands with ```--dim 15```/```--dim 20``` (see ```linear_lqr/README.md```)                               |
-
-### 1.3 Aggregating Results
-
-After running the infinite-sample experiments (redirecting each run to ```runs/value/n<dim>_seed<seed>_<variant>.log```), aggregate them into paper-format CSVs:
+### 1.3 Lipschitz Ratio vs Generalization (Figure 2; Figures 5, 6; Table 8)
 
 ```
-python export_csv.py --runs-dir runs/value --out-dir results
+cd linear_lqr/lip_gen_experiment
+python candidates.py grid --root <dir>/lipgen/cand --systems-per-n2 800 --workers <n> ...   # candidate systems
+python ratio.py --root <dir>/lipgen/cand <dir>/data --workers <n>                          # their Lipschitz ratios
+python select_systems.py --roots <dir>/lipgen/cand <dir>/data --out-dir <dir>/lipgen --runs-root <dir>/runs_lipgen
+python ../imitation_experiment/run_queue.py --jobs <dir>/lipgen/jobs_lipgen.tsv --log-dir <dir>/logs/lipgen --gpus <ids...>
+python aggregate.py --selection <dir>/lipgen/selection.json --runs-root <dir>/runs_lipgen --out-dir <dir>/lipgen
 ```
+
+### 1.4 Tables and Figures
+
+`linear_lqr/make_results.py` collects the runs into paper-format tables and figures (see its header for the arguments).
 
 **Additional Notes:**
 
-- The generated database is written under ```data/``` and is fully regenerable (deterministic per seed); a tiny sample leaf is committed under ```data_sample/```.
-- Both experiments use a 3-layer, width-2048 residual MLP with GELU and LayerNorm, trained with the Adam optimizer; full hyperparameters are in ```linear_lqr/README.md```.
+- Generated databases are fully regenerable (deterministic per seed); a tiny sample leaf is committed under ```linear_lqr/data_sample/```.
+- `linear_lqr/test_hinf_admissibility.py` checks the H∞ solver against the closed-loop worst-case cost (CPU, under a minute).
 
 ## 2. Quadcopter Navigation (Table 1)
 

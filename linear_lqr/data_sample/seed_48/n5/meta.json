@@ -1,8 +1,16 @@
 {
   "seed": 48,
   "n": 5,
+  "A_norm": 0.5,
+  "B_norm": 0.5,
   "num_tasks": 2500,
   "num_attempted": 2500,
   "skipped": 0,
-  "elapsed_s": 102.5
+  "elapsed_s": 6.3,
+  "audit_tasks": 50,
+  "audit_max_rel_dev": 0.00012700567639578608,
+  "audit_median_rel_dev": 3.1513849069353395e-05,
+  "audit_n_above_tol": 0,
+  "audit_n_gamma2_above_lqr_or_zero": 0,
+  "audit_tol": 0.005
 }

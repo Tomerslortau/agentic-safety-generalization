@@ -1,19 +1,16 @@
 """Configuration of the Lipschitz experiment (Section 4.1)."""
 
+import os
+import sys
 from dataclasses import dataclass, field
 from typing import List
 
-# Gamma search for K_safe (core.solvers). The gamma tolerance is absolute for gamma < 1.
-HINF_SEARCH = dict(
-    gamma_floor=1e-2,
-    gamma_cap=1e5,
-    bracket_factor=10.0,
-    tol_rel=1e-4,
-    max_bisect=100,
-    tol_p=1e-6,
-    maxit_p=500,
-    require_closed_loop_stable=True,
-)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from core.solvers import PAPER_HINF_SEARCH
+
+# Gamma search for K_safe: the paper's constants, shared with the imitation experiments.
+# The gamma tolerance is absolute for gamma < 1.
+HINF_SEARCH = dict(PAPER_HINF_SEARCH)
 
 
 @dataclass

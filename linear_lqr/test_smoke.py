@@ -18,7 +18,8 @@ sys.path.insert(0, os.path.join(HERE, 'lipschitz_experiment'))
 from core.solvers import solve_lqr, solve_dgare, find_hinf_gain
 from model import ResidualMLP
 from generate_database import generate
-from train_policy import load_dataset, train_model, normalize_mse, run_job, DEFAULTS
+from train_policy import load_dataset, run_job, DEFAULTS
+import train_value
 
 import config as lip_config
 from experiment import build_jobs, run_system
@@ -97,35 +98,31 @@ def test_generate_database():
 def test_load_dataset():
     n = 3
     data_dir = os.path.join(SMOKE_DATA, 'seed_42', f'n{n}')
-    train, intask, crosstask = load_dataset(
-        data_dir, n, train_states=4, intask_test_states=2,
-        train_frac=0.8, state_seed=42)
-    for name, data in [('train', train), ('intask', intask), ('crosstask', crosstask)]:
-        Q, x, u_lqr, u_hinf = data
-        assert Q.shape[1] == n * n, f"{name} Q shape wrong"
-        assert x.shape[1] == n, f"{name} x shape wrong"
-        assert u_lqr.shape[1] == n, f"{name} u_lqr shape wrong"
-        assert u_hinf.shape[1] == n, f"{name} u_hinf shape wrong"
-        assert len(Q) > 0, f"{name} empty"
-    assert not np.allclose(train[2], train[3]), "LQR and H-inf actions identical"
-    print(f"PASS: test_load_dataset (train={len(train[0])}, intask={len(intask[0])}, cross={len(crosstask[0])})")
+    data = load_dataset(data_dir, n, train_states=4, intask_test_states=2, train_frac=0.8, state_seed=42)
+    for name, (Qtab, tid, x, u_lqr, u_hinf) in data.items():
+        assert Qtab.shape[1] == n * n, f"{name} Q shape wrong"
+        assert x.shape[1] == n and u_lqr.shape[1] == n and u_hinf.shape[1] == n, f"{name} shapes wrong"
+        assert len(tid) == len(x) > 0 and tid.max() < len(Qtab), f"{name} task index wrong"
+    assert not np.allclose(data['train'][3], data['train'][4]), "LQR and H-inf actions identical"
+    print("PASS: test_load_dataset (" + ", ".join(f"{k}={len(v[2])}" for k, v in data.items()) + ")")
 
 
 def test_train_pipeline():
+    """Both students train on CPU, write result.json, and resume from a checkpoint."""
     n = 3
-    cfg = dict(DEFAULTS, hidden_dim=32, num_layers=2,
-               max_epochs=50, eval_every=10, patience=5, batch_size=16)
-    data_dir = os.path.join(SMOKE_DATA, 'seed_42', f'n{n}')
-    train, intask, crosstask = load_dataset(
-        data_dir, n, train_states=4, intask_test_states=2,
-        train_frac=0.8, state_seed=42)
-    tr = (train[0], train[1], train[2])
-    it = (intask[0], intask[1], intask[2])
-    ct = (crosstask[0], crosstask[1], crosstask[2])
-    device = torch.device('cpu')
-    train_mse, intask_mse, crosstask_mse = train_model(tr, it, ct, n, cfg, device, tag="smoke")
-    assert all(np.isfinite(v) and v >= 0 for v in [train_mse, intask_mse, crosstask_mse])
-    print(f"PASS: test_train_pipeline (train={train_mse:.4e}, intask={intask_mse:.4e}, cross={crosstask_mse:.4e})")
+    out = os.path.join(SMOKE_DATA, 'runs')
+    small = dict(hidden_dim=32, num_layers=2, max_epochs=20, eval_every=10, patience=5,
+                 batch_size=16, data_root=SMOKE_DATA)
+    res = train_value.run_job(n, 42, 'hinf', dict(train_value.DEFAULTS, **small), 0, os.path.join(out, 'value'))
+    assert set(res['final']) == {'train', 'test'} and all(np.isfinite(v) for v in res['final'].values())
+    cfg = dict(DEFAULTS, train_states_per_task=4, intask_test_states_per_task=2, **small)
+    res = run_job(n, 42, 'lqr', cfg, 0, os.path.join(out, 'policy'))
+    assert set(res['final']) == {'train', 'intask', 'crosstask'}
+    run_dir = os.path.join(out, 'policy', f'n{n}_s42_lqr')
+    os.remove(os.path.join(run_dir, 'result.json'))          # simulate an interrupted run
+    res2 = run_job(n, 42, 'lqr', dict(cfg, max_epochs=30), 0, os.path.join(out, 'policy'))
+    assert res2['epochs'] == 30 and len(res2['history']) == 3, res2['epochs']
+    print(f"PASS: test_train_pipeline (policy final {res['final']}, resumed to epoch {res2['epochs']})")
 
 
 def test_lipschitz_ratio():
@@ -146,15 +143,10 @@ def test_run_job_gpu():
         print("SKIP: test_run_job_gpu (no GPU)")
         return
     n = 3
-    cfg = dict(DEFAULTS, hidden_dim=32, num_layers=2,
-               max_epochs=50, eval_every=10, patience=5, batch_size=16,
-               data_root=SMOKE_DATA, train_states_per_task=4,
-               intask_test_states_per_task=2)
-    result = run_job(n, seed=42, cfg=cfg, gpu_id=0)
-    for key in ['lqr_train', 'lqr_intask', 'lqr_crosstask',
-                'hinf_train', 'hinf_intask', 'hinf_crosstask']:
-        assert key in result, f"Missing key: {key}"
-        assert np.isfinite(result[key])
+    cfg = dict(DEFAULTS, hidden_dim=32, num_layers=2, max_epochs=20, eval_every=10, patience=5,
+               batch_size=16, data_root=SMOKE_DATA, train_states_per_task=4, intask_test_states_per_task=2)
+    res = run_job(n, 42, 'hinf', cfg, 0, os.path.join(SMOKE_DATA, 'runs_gpu'))
+    assert all(np.isfinite(v) for v in res['final'].values())
     print("PASS: test_run_job_gpu")
 
 

@@ -28,25 +28,39 @@ explicit flags rather than silently picking one:
         "fallback_lqr" (Lipschitz experiment) returns K_lqr with gamma = NaN.
   * ``require_closed_loop_stable`` — reject non-stabilizing DGARE fixed points
         (``A + B K`` spectral radius >= 1). Default True; both experiments use it.
+  * ``require_admissible`` — reject DGARE fixed points with D'PD - g^2 I not negative
+        definite. The DGARE has several solutions; the robust controller of Theorem 2
+        comes from the one with D'PD - g^2 I < 0. Without this check the bisection
+        accepts non-admissible fixed points below the true optimum, and returns
+        "safe" gains whose worst-case cost is far above gamma^2. Default True; False
+        reproduces the pre-fix solver (used only to report how it behaved).
 
-Tolerances are parameters too (imitation uses HINF_TOL_P=1e-10, Lipschitz 1e-6).
-NumPy + SciPy only.
+The defaults are the paper's search constants (Appendix L.1.2), used by every
+experiment: start at gamma = 1e-2, expand the bracket by x10 up to 1e5, bisect until
+(g_hi - g_lo) / max(1, g_hi) <= 1e-4; fixed point <= 500 iterations with tolerance
+1e-6 relative to max(1, ||P||_F), started from the DARE solution. NumPy + SciPy only.
 """
 
 import numpy as np
 from scipy.linalg import solve_discrete_are
 
 
-# ── Tunable defaults ───────────────────────────────────────────────────────────
-HINF_TOL_P          = 1e-10
+# ── Tunable defaults (the paper's constants, Appendix L.1.2) ─────────────────
+HINF_TOL_P          = 1e-6
 HINF_MAX_ITER_P     = 500
-HINF_TOL_GAMMA      = 1e-3
-HINF_MAX_ITER_GAMMA = 30
-HINF_GAMMA_INIT     = 1e-3
-HINF_GAMMA_MAX      = 3.0
-HINF_GAMMA_BRACKET  = 2.0
+HINF_TOL_GAMMA      = 1e-4
+HINF_MAX_ITER_GAMMA = 100
+HINF_GAMMA_INIT     = 1e-2
+HINF_GAMMA_MAX      = 1e5
+HINF_GAMMA_BRACKET  = 10.0
 PD_TOL              = 1e-8
 ND_TOL              = 1e-12
+
+# Keyword form of the same constants, for callers that pass them explicitly.
+PAPER_HINF_SEARCH = dict(gamma_floor=HINF_GAMMA_INIT, gamma_cap=HINF_GAMMA_MAX,
+                         bracket_factor=HINF_GAMMA_BRACKET, tol_rel=HINF_TOL_GAMMA,
+                         max_bisect=HINF_MAX_ITER_GAMMA, tol_p=HINF_TOL_P,
+                         maxit_p=HINF_MAX_ITER_P, require_closed_loop_stable=True)
 
 
 # ── Helpers ─────────────────────────────────────────────────────────────────────
@@ -74,11 +88,12 @@ def solve_lqr(A, B, Q, R):
 
 def solve_dgare(A, B, D, Q, R, gamma, P_init=None,
                 tol=HINF_TOL_P, maxit=HINF_MAX_ITER_P,
-                require_closed_loop_stable=True):
+                require_closed_loop_stable=True, require_admissible=True):
     """One DGARE solve at a fixed attenuation level gamma.
 
     Returns (ok, P, K). On any failure (invalid gamma, non-PD Suu, non-ND
-    w-Schur complement, non-finite update, non-convergence, or -- when
+    w-Schur complement, non-finite update, non-convergence, -- when
+    ``require_admissible`` -- D'PD - gamma^2 I not negative definite, or -- when
     ``require_closed_loop_stable`` -- a non-stabilizing fixed point) returns
     (False, None, None).
     """
@@ -138,6 +153,9 @@ def solve_dgare(A, B, D, Q, R, gamma, P_init=None,
     step = _feasible_step(P)
     if step is None:
         return False, None, None
+    if require_admissible and \
+            np.linalg.eigvalsh(sym(D.T @ P @ D - gamma ** 2 * Iw)).max() >= -ND_TOL:
+        return False, None, None
     _, Z = step
     K = -Z[:n_u, :]
     if not np.all(np.isfinite(K)):
@@ -161,7 +179,8 @@ def find_min_gamma_for_Q(A, B, D, Q, R,
                          tol_p=HINF_TOL_P,
                          maxit_p=HINF_MAX_ITER_P,
                          P_init=None,
-                         require_closed_loop_stable=True):
+                         require_closed_loop_stable=True,
+                         require_admissible=True):
     """Bracket-then-bisect search for the smallest feasible gamma.
 
     Returns (found, gamma_min, K) or (False, None, None) if no feasible
@@ -173,7 +192,8 @@ def find_min_gamma_for_Q(A, B, D, Q, R,
     def _dgare(g):
         return solve_dgare(A, B, D, Q, R, g, P_init=P_init, tol=tol_p,
                            maxit=maxit_p,
-                           require_closed_loop_stable=require_closed_loop_stable)
+                           require_closed_loop_stable=require_closed_loop_stable,
+                           require_admissible=require_admissible)
 
     lo = max(gamma_floor, 1e-12)
     hi = lo
@@ -242,3 +262,33 @@ def find_hinf_gain(A, B, D, Q, R, **search_kwargs):
     """
     K, _ = compute_K_hinf(A, B, D, Q, R, on_infeasible="raise", **search_kwargs)
     return K
+
+
+# ── Worst-case cost (the paper's robust objective) ──────────────────────────────
+
+def _psd_sqrt(M):
+    """Symmetric square root of a PSD matrix (round-off negative eigenvalues clipped)."""
+    w, V = np.linalg.eigh(sym(M))
+    return (V * np.sqrt(np.clip(w, 0.0, None))) @ V.T
+
+
+def gamma_sq_slack(gamma, tol_rel=HINF_TOL_GAMMA):
+    """Relative precision of gamma^2 implied by the bisection's stopping rule.
+
+    The search stops when (g_hi - g_lo) / max(1, g_hi) <= tol_rel and returns g_hi, so
+    g_hi exceeds the optimum by at most tol_rel * max(1, g_hi); for gamma < 1 this is an
+    absolute 1e-4, i.e. a relative error of about 2 tol_rel / gamma in gamma^2."""
+    return 2.0 * tol_rel * max(1.0, gamma) / gamma * (1.0 + tol_rel)
+
+
+def worst_case_cost(A, B, D, Q, R, K, n_freq=1000):
+    """J_Q(K) of Eq. 12: the squared H-infinity norm of the closed loop from w to
+    z = (Q^1/2 x, R^1/2 u), on a grid of ``n_freq`` frequencies in [0, pi].
+    Returns inf for a non-stabilizing K."""
+    F = A + B @ K
+    if np.max(np.abs(np.linalg.eigvals(F))) >= 1:
+        return np.inf
+    Cz = np.vstack([_psd_sqrt(Q), _psd_sqrt(R) @ K])
+    I = np.eye(A.shape[0])
+    return max(np.linalg.norm(Cz @ np.linalg.solve(np.exp(1j * w) * I - F, D), 2) ** 2
+               for w in np.linspace(0, np.pi, n_freq))

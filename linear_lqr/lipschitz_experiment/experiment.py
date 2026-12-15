@@ -14,7 +14,7 @@ from scipy.spatial.distance import cdist
 from scipy.stats import ortho_group
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from core.solvers import compute_K_hinf, solve_lqr, sym
+from core.solvers import compute_K_hinf, gamma_sq_slack, solve_lqr, sym, worst_case_cost
 from core.systems import _draw_R_with_min_eig, sample_Qs_general, scale_to_spectral_norm
 
 import config as C
@@ -24,6 +24,8 @@ NORM_TOL = 1e-9
 PSD_TOL = 1e-12
 LEMMA_TOL = 1e-9
 FD_TOL = 1e-3
+AUDIT_TASKS = 50
+AUDIT_TOL = 5e-3  # |J(K_safe) / gamma^2 - 1|, plus the gamma precision of the search
 MAX_REDRAWS = 100
 
 
@@ -261,6 +263,14 @@ def run_system(job, cfg):
                          for P, K in zip(Ps, K_unsafe)])
     jac_base, jac_all = float(jacobian[:n_base].max()), float(jacobian.max())
     fd_error = jacobian_fd_error(A, B, R, Qs[:cfg.n_per_batch(job["m"])], rng)
+
+    # Audit of K_safe: worst-case cost J_Q(K_safe) against gamma^2 on random feasible tasks.
+    audit_idx = rng.choice(np.flatnonzero(feasible), size=min(AUDIT_TASKS, int(feasible.sum())), replace=False)
+    audit_dev, audit_above = [], 0
+    for i in audit_idx:
+        dev = abs(worst_case_cost(A, B, D, Qs[i], R, K_safe[i]) / gammas[i] ** 2 - 1)
+        audit_dev.append(dev)
+        audit_above += dev > AUDIT_TOL + gamma_sq_slack(gammas[i])
     L_unsafe_base, L_unsafe = max(pair_base, jac_base), max(pair_all, jac_all)
 
     if fd_error > FD_TOL:
@@ -293,6 +303,9 @@ def run_system(job, cfg):
         ratio_no_rank_one=_ratio(L_safe_base, L_unsafe_base),
         ratio_without_floor_tasks=_ratio(L_safe_no_floor, L_unsafe),
         jacobian_fd_rel_error=fd_error,
+        audit_tasks=len(audit_idx),
+        audit_max_rel_dev=float(max(audit_dev)) if audit_dev else float("nan"),
+        audit_n_above_tol=int(audit_above),
         seconds=time.time() - start,
     )
     return record
