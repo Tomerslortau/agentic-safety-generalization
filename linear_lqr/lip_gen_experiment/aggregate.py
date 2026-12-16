@@ -3,15 +3,15 @@
 For each selected system and each regime, the generalization gap of a student is
 L(Theta_test) - L(Theta_train) (errors x 1e4): test - train in the infinite sample
 limit, and unseen tasks - held-out states of training tasks in the finite sample
-regime. The plotted quantity is the safe gap minus the unsafe gap. Per range of the
-Lipschitz ratio: marker at exp(mean log difference) over the range's systems, error bar
+regime. The plotted quantity is the safe gap minus the unsafe gap. Per bin of systems
+(select_systems.py): marker at exp(mean log difference) over the bin's systems, error bar
 exp(mean +- std of the log difference), horizontal position the geometric mean of their
-ratios. A non-positive difference cannot be put in log scale; it is reported, and the
-range's marker is left out.
+Lipschitz ratios. A non-positive difference cannot be put in log scale; it is reported,
+and the bin's marker is left out.
 
 Writes <out-dir>/lip_gen_n=<m>.{pdf,png} and <out-dir>/lip_gen_numbers.json.
 
-    python aggregate.py --selection <dir>/selection.json --runs-root <dir>/runs_lipgen --out-dir <dir>
+    python aggregate.py --selection <dir>/selection.json --runs-root <dir>/runs --out-dir <dir>
 """
 
 import argparse
@@ -23,6 +23,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter  # noqa: E402
 
 SCALE = 1e4
 REGIMES = (("value", "Infinite Sample", "test", "train"), ("policy", "Finite Sample", "crosstask", "intask"))
@@ -58,6 +59,12 @@ def plot(m, points, out_dir):
                     capsize=4, elinewidth=1.5)
         ax.set_xscale("log")
         ax.set_yscale("log")
+        # The ratios may span less than two decades: label 1-2-5 ticks only, so labels never overlap.
+        lo, hi = min(p["x"] for p in points), max(p["x"] for p in points)
+        ticks = [t * 10.0 ** k for k in range(-1, 4) for t in (1, 2, 5) if lo / 1.3 <= t * 10.0 ** k <= hi * 1.3]
+        ax.xaxis.set_major_locator(FixedLocator(ticks))
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        ax.xaxis.set_minor_formatter(NullFormatter())
         ax.set_title(title)
         ax.set_xlabel(r"Lip($K_{\mathrm{safe}}$) / Lip($K_{\mathrm{unsafe}}$)")
         ax.grid(True, which="major", alpha=0.4)

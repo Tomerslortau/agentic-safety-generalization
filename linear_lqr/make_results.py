@@ -146,7 +146,10 @@ def main():
     if args.lipschitz_new and args.lipschitz_old:
         new = json.load(open(os.path.join(args.lipschitz_new, "results", "summary.json")))
         olds = json.load(open(os.path.join(args.lipschitz_old, "results", "summary.json")))
-        comp += ["", "## Lipschitz separation (Figures 1, 3, 4)", "", "| quantity | old | new |", "|---|---|---|"]
+        comp += ["", "## Lipschitz separation (Figures 1, 3, 4)", "",
+                 f"Estimate of L_unsafe: old = {olds['all'].get('L_unsafe_estimate', 'max(pairwise, Jacobian)')}, "
+                 f"new = {new['all'].get('L_unsafe_estimate', 'max(pairwise, Jacobian)')}.", "",
+                 "| quantity | old | new |", "|---|---|---|"]
         for scope in ("m=4", "m=8", "all"):
             for key in ("n_systems", "n_ratio_gt_1", "n_infeasible"):
                 comp.append(f"| {scope}: {key} | {olds[scope][key]} | {new[scope][key]} |")
@@ -167,6 +170,20 @@ def main():
         for m, s in sel.items():
             comp.append(f"| {m} | {old['lip_gen_ranges'].get(m)} | [{s['attainable'][0]:.3g}, {s['attainable'][1]:.3g}] | "
                         + ", ".join(f"[{r['interval'][0]:.3g}, {r['interval'][1]:.3g}]" for r in s["ranges"]) + " |")
+        nums = json.load(open(os.path.join(args.lipgen, "lip_gen_numbers.json")))
+        comp += ["", "## Ratio vs generalization: gap differences (Figures 2, 5, 6; x 1e4, new only)", "",
+                 "Per bin: geometric mean of the systems' Lipschitz ratios, and exp(mean log) of the safe-minus-unsafe "
+                 "generalization gap over the bin's systems (per-system values in brackets).", "",
+                 "| m | bin (norm A, norm B) | ratio | infinite sample | finite sample |", "|---|---|---|---|---|"]
+        for m, points in nums.items():
+            for pt, r in zip(points, sel[m]["ranges"]):
+                cells = []
+                for regime in ("value", "policy"):
+                    d = [s[regime]["diff"] for s in pt["systems"]]
+                    c = pt[regime]["center"]
+                    center = f"{c:.4g}" if c else "n/a"
+                    cells.append(f"{center} [" + ", ".join(f"{x:.4g}" for x in d) + "]")
+                comp.append(f"| {m} | ({r['A_norm']:g}, {r['B_norm']:g}) | {pt['x']:.3g} | {cells[0]} | {cells[1]} |")
         for f in glob.glob(os.path.join(args.lipgen, "lip_gen_n=*.*")):
             shutil.copy(f, os.path.join(args.out, "figures", os.path.basename(f)))
     open(os.path.join(args.out, "comparison.md"), "w", encoding="utf-8").write("\n".join(comp) + "\n")
@@ -207,6 +224,14 @@ def main():
                   f"- systems with a task above tolerance: {new['n_systems_audit_above_tol']}",
                   f"- tasks with no feasible gamma (LQR fallback, excluded from L_safe): {new['n_infeasible']} "
                   f"in {new['n_systems_with_infeasible']} systems"]
+    if args.lipgen and os.path.exists(os.path.join(args.lipgen, "selection.json")):
+        sel = json.load(open(os.path.join(args.lipgen, "selection.json")))
+        systems = [c for s in sel.values() for r in s["ranges"] for c in r["systems"]]
+        audit += ["", "## Ratio-vs-generalization systems", "",
+                  f"- systems: {len(systems)}",
+                  f"- max over systems of max abs(J/gamma^2 - 1) over 50 audited tasks: "
+                  f"{max(c['audit_max_rel_dev'] for c in systems):.2e}",
+                  f"- tasks dropped (no feasible gamma): {sum(c['skipped'] for c in systems)}"]
     open(os.path.join(args.out, "audit.md"), "w", encoding="utf-8").write("\n".join(audit) + "\n")
     print(f"wrote {args.out}: tables.tex, comparison.md, settings.md, audit.md, figures/")
     if problems:
