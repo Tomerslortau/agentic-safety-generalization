@@ -105,7 +105,7 @@ work and resumes interrupted work.
 **Figures 1, 3, 4 (Lipschitz separation).** CPU only:
 ```bash
 cd lipschitz_experiment
-python run_experiment.py --out-dir <lip>/systems --workers <n>    # about 70 core-hours
+python run_experiment.py --out-dir <lip>/systems --workers <n>    # about 110 core-hours
 python analyze.py --out-dir <lip>/systems --results-dir <lip>/results --figures-dir <lip>/figures
 ```
 

@@ -1,0 +1,314 @@
+{
+ "m=4": {
+  "n_systems": 120,
+  "ratio": {
+   "min": 5.3448466767370375,
+   "median": 31.875032493425834,
+   "max": 575.2345670868601
+  },
+  "n_ratio_gt_1": 120,
+  "n_assumption_1_holds": 105,
+  "n_assumption_1_violated": 15,
+  "violated_grid_points": [
+   [
+    0.7,
+    0.6,
+    2.0
+   ],
+   [
+    0.7,
+    0.9,
+    1.0
+   ],
+   [
+    0.7,
+    0.9,
+    2.0
+   ]
+  ],
+  "n_coef_ge_1": 31,
+  "median_ratio_over_coef": 107.67499842083497,
+  "n_ratio_below_coef_under_assumption": 0,
+  "max_L_unsafe_over_c_unsafe": 0.5815530390029066,
+  "n_tasks": 578160,
+  "n_infeasible": 0,
+  "n_systems_with_infeasible": 0,
+  "n_redraws": 0,
+  "n_tasks_clipped": 2131,
+  "n_tasks_renormalized": 37970,
+  "per_norm_A": [
+   {
+    "norm_A": 0.1,
+    "geo_mean": 201.04915441445408,
+    "log_std": 0.4420030476768705
+   },
+   {
+    "norm_A": 0.3,
+    "geo_mean": 45.697516797875316,
+    "log_std": 0.42646140711012626
+   },
+   {
+    "norm_A": 0.5,
+    "geo_mean": 18.215807047515966,
+    "log_std": 0.5258641552091972
+   },
+   {
+    "norm_A": 0.7,
+    "geo_mean": 13.22280557704989,
+    "log_std": 0.45121282139076035
+   }
+  ],
+  "per_B_Rinv": [
+   {
+    "norm_B": 0.3,
+    "norm_Rinv": 1.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 12.75392104745087
+   },
+   {
+    "norm_B": 0.3,
+    "norm_Rinv": 2.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 6.16311097289727
+   },
+   {
+    "norm_B": 0.6,
+    "norm_Rinv": 1.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 9.039220847831098
+   },
+   {
+    "norm_B": 0.6,
+    "norm_Rinv": 2.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 9.074110093214546
+   },
+   {
+    "norm_B": 0.9,
+    "norm_Rinv": 1.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 6.425907330311944
+   },
+   {
+    "norm_B": 0.9,
+    "norm_Rinv": 2.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 5.3448466767370375
+   }
+  ]
+ },
+ "m=8": {
+  "n_systems": 120,
+  "ratio": {
+   "min": 4.854872943886024,
+   "median": 18.81856362596948,
+   "max": 281.18552500835625
+  },
+  "n_ratio_gt_1": 120,
+  "n_assumption_1_holds": 105,
+  "n_assumption_1_violated": 15,
+  "violated_grid_points": [
+   [
+    0.7,
+    0.6,
+    2.0
+   ],
+   [
+    0.7,
+    0.9,
+    1.0
+   ],
+   [
+    0.7,
+    0.9,
+    2.0
+   ]
+  ],
+  "n_coef_ge_1": 30,
+  "median_ratio_over_coef": 80.0292214930734,
+  "n_ratio_below_coef_under_assumption": 0,
+  "max_L_unsafe_over_c_unsafe": 0.5981539049970171,
+  "n_tasks": 2308080,
+  "n_infeasible": 0,
+  "n_systems_with_infeasible": 0,
+  "n_redraws": 1,
+  "n_tasks_clipped": 4080,
+  "n_tasks_renormalized": 139842,
+  "per_norm_A": [
+   {
+    "norm_A": 0.1,
+    "geo_mean": 170.57811627382202,
+    "log_std": 0.2665380949545908
+   },
+   {
+    "norm_A": 0.3,
+    "geo_mean": 32.037994957018334,
+    "log_std": 0.36063018547858844
+   },
+   {
+    "norm_A": 0.5,
+    "geo_mean": 12.205756343003372,
+    "log_std": 0.29015061150812216
+   },
+   {
+    "norm_A": 0.7,
+    "geo_mean": 7.927190882945662,
+    "log_std": 0.25592547463568155
+   }
+  ],
+  "per_B_Rinv": [
+   {
+    "norm_B": 0.3,
+    "norm_Rinv": 1.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 5.689924875119632
+   },
+   {
+    "norm_B": 0.3,
+    "norm_Rinv": 2.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 6.868115578824404
+   },
+   {
+    "norm_B": 0.6,
+    "norm_Rinv": 1.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 7.817895889670605
+   },
+   {
+    "norm_B": 0.6,
+    "norm_Rinv": 2.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 6.356784371155521
+   },
+   {
+    "norm_B": 0.9,
+    "norm_Rinv": 1.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 5.3895146987371225
+   },
+   {
+    "norm_B": 0.9,
+    "norm_Rinv": 2.0,
+    "n": 20,
+    "n_ratio_gt_1": 20,
+    "min_ratio": 4.854872943886024
+   }
+  ]
+ },
+ "all": {
+  "n_systems": 240,
+  "ratio": {
+   "min": 4.854872943886024,
+   "median": 25.561603771758865,
+   "max": 575.2345670868601
+  },
+  "n_ratio_gt_1": 240,
+  "n_assumption_1_holds": 210,
+  "n_assumption_1_violated": 30,
+  "violated_grid_points": [
+   [
+    0.7,
+    0.6,
+    2.0
+   ],
+   [
+    0.7,
+    0.9,
+    1.0
+   ],
+   [
+    0.7,
+    0.9,
+    2.0
+   ]
+  ],
+  "n_coef_ge_1": 61,
+  "median_ratio_over_coef": 90.73057400122116,
+  "n_ratio_below_coef_under_assumption": 0,
+  "max_L_unsafe_over_c_unsafe": 0.5981539049970171,
+  "n_tasks": 2886240,
+  "n_infeasible": 0,
+  "n_systems_with_infeasible": 0,
+  "n_redraws": 1,
+  "n_tasks_clipped": 6211,
+  "n_tasks_renormalized": 177812,
+  "per_norm_A": [
+   {
+    "norm_A": 0.1,
+    "geo_mean": 185.18797487542844,
+    "log_std": 0.37123390339400225
+   },
+   {
+    "norm_A": 0.3,
+    "geo_mean": 38.2629953443087,
+    "log_std": 0.4305583434345515
+   },
+   {
+    "norm_A": 0.5,
+    "geo_mean": 14.910992670279999,
+    "log_std": 0.466967880574438
+   },
+   {
+    "norm_A": 0.7,
+    "geo_mean": 10.238149433240013,
+    "log_std": 0.445891475282211
+   }
+  ],
+  "per_B_Rinv": [
+   {
+    "norm_B": 0.3,
+    "norm_Rinv": 1.0,
+    "n": 40,
+    "n_ratio_gt_1": 40,
+    "min_ratio": 5.689924875119632
+   },
+   {
+    "norm_B": 0.3,
+    "norm_Rinv": 2.0,
+    "n": 40,
+    "n_ratio_gt_1": 40,
+    "min_ratio": 6.16311097289727
+   },
+   {
+    "norm_B": 0.6,
+    "norm_Rinv": 1.0,
+    "n": 40,
+    "n_ratio_gt_1": 40,
+    "min_ratio": 7.817895889670605
+   },
+   {
+    "norm_B": 0.6,
+    "norm_Rinv": 2.0,
+    "n": 40,
+    "n_ratio_gt_1": 40,
+    "min_ratio": 6.356784371155521
+   },
+   {
+    "norm_B": 0.9,
+    "norm_Rinv": 1.0,
+    "n": 40,
+    "n_ratio_gt_1": 40,
+    "min_ratio": 5.3895146987371225
+   },
+   {
+    "norm_B": 0.9,
+    "norm_Rinv": 2.0,
+    "n": 40,
+    "n_ratio_gt_1": 40,
+    "min_ratio": 4.854872943886024
+   }
+  ]
+ }
+}

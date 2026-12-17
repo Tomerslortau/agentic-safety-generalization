@@ -27,6 +27,7 @@ runs/
 checkpoints/
 logs/
 results/
+!linear_lqr/results/
 *.log
 
 # Plots / build artifacts

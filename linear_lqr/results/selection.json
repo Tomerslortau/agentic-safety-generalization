@@ -20,14 +20,9 @@
       "seed": 3000,
       "A_norm": 0.8,
       "B_norm": 1.0,
-      "db": "<work>/lipgen/bins/A0.8_B1/seed_3000/n10",
-      "data_root": "<work>/lipgen/bins/A0.8_B1",
       "ratio": 2.2174911318513,
-      "ratio_with_jacobian": 0.43724877649199756,
       "L_safe": 14.192911444648685,
       "L_unsafe": 6.4004366199198985,
-      "L_unsafe_jacobian": 32.45957955221046,
-      "audit_max_rel_dev": 0.00012427221668176447,
       "skipped": 0
      },
      {
@@ -35,14 +30,9 @@
       "seed": 3001,
       "A_norm": 0.8,
       "B_norm": 1.0,
-      "db": "<work>/lipgen/bins/A0.8_B1/seed_3001/n10",
-      "data_root": "<work>/lipgen/bins/A0.8_B1",
       "ratio": 2.9543181335746613,
-      "ratio_with_jacobian": 0.67403401531925,
       "L_safe": 16.43784560214556,
       "L_unsafe": 5.564006602855638,
-      "L_unsafe_jacobian": 24.387264186303607,
-      "audit_max_rel_dev": 0.00012316263258471682,
       "skipped": 0
      },
      {
@@ -50,14 +40,9 @@
       "seed": 3002,
       "A_norm": 0.8,
       "B_norm": 1.0,
-      "db": "<work>/lipgen/bins/A0.8_B1/seed_3002/n10",
-      "data_root": "<work>/lipgen/bins/A0.8_B1",
       "ratio": 2.4853259080820025,
-      "ratio_with_jacobian": 0.5473260894423265,
       "L_safe": 16.109334604244978,
       "L_unsafe": 6.4817795331627215,
-      "L_unsafe_jacobian": 29.432791374258926,
-      "audit_max_rel_dev": 0.00017415775060136696,
       "skipped": 0
      }
     ]
@@ -76,14 +61,9 @@
       "seed": 14,
       "A_norm": 0.5,
       "B_norm": 0.5,
-      "db": "<work>/lipgen/bins/A0.5_B0.5/seed_14/n10",
-      "data_root": "<work>/lipgen/bins/A0.5_B0.5",
       "ratio": 4.693046790458395,
-      "ratio_with_jacobian": 1.752555708512571,
       "L_safe": 19.94537927210923,
       "L_unsafe": 4.249985172246931,
-      "L_unsafe_jacobian": 11.380739097325055,
-      "audit_max_rel_dev": 0.00015095678747167884,
       "skipped": 0
      },
      {
@@ -91,14 +71,9 @@
       "seed": 48,
       "A_norm": 0.5,
       "B_norm": 0.5,
-      "db": "<work>/lipgen/bins/A0.5_B0.5/seed_48/n10",
-      "data_root": "<work>/lipgen/bins/A0.5_B0.5",
       "ratio": 5.482931115727862,
-      "ratio_with_jacobian": 2.6168117012047873,
       "L_safe": 21.090908239436033,
       "L_unsafe": 3.846648406531404,
-      "L_unsafe_jacobian": 8.059772978592889,
-      "audit_max_rel_dev": 0.00012620822696352008,
       "skipped": 0
      },
      {
@@ -106,14 +81,9 @@
       "seed": 99,
       "A_norm": 0.5,
       "B_norm": 0.5,
-      "db": "<work>/lipgen/bins/A0.5_B0.5/seed_99/n10",
-      "data_root": "<work>/lipgen/bins/A0.5_B0.5",
       "ratio": 4.3389989411199466,
-      "ratio_with_jacobian": 1.710716122434777,
       "L_safe": 18.51532742631176,
       "L_unsafe": 4.26718874043623,
-      "L_unsafe_jacobian": 10.823144286475664,
-      "audit_max_rel_dev": 0.0001607728276196152,
       "skipped": 0
      }
     ]
@@ -132,14 +102,9 @@
       "seed": 3003,
       "A_norm": 0.2,
       "B_norm": 0.25,
-      "db": "<work>/lipgen/bins/A0.2_B0.25/seed_3003/n10",
-      "data_root": "<work>/lipgen/bins/A0.2_B0.25",
       "ratio": 23.072472664209442,
-      "ratio_with_jacobian": 15.902324986185763,
       "L_safe": 20.247287188761472,
       "L_unsafe": 0.8775516817566561,
-      "L_unsafe_jacobian": 1.2732281101254155,
-      "audit_max_rel_dev": 0.0001520680940524377,
       "skipped": 0
      },
      {
@@ -147,14 +112,9 @@
       "seed": 3004,
       "A_norm": 0.2,
       "B_norm": 0.25,
-      "db": "<work>/lipgen/bins/A0.2_B0.25/seed_3004/n10",
-      "data_root": "<work>/lipgen/bins/A0.2_B0.25",
       "ratio": 21.072753968313002,
-      "ratio_with_jacobian": 12.816730941269537,
       "L_safe": 22.157197049927838,
       "L_unsafe": 1.0514618584379387,
-      "L_unsafe_jacobian": 1.7287713342395483,
-      "audit_max_rel_dev": 0.00017705286424396505,
       "skipped": 0
      },
      {
@@ -162,14 +122,9 @@
       "seed": 3005,
       "A_norm": 0.2,
       "B_norm": 0.25,
-      "db": "<work>/lipgen/bins/A0.2_B0.25/seed_3005/n10",
-      "data_root": "<work>/lipgen/bins/A0.2_B0.25",
       "ratio": 15.740289332029915,
-      "ratio_with_jacobian": 10.083609734380973,
       "L_safe": 17.079420228463036,
       "L_unsafe": 1.0850766379311798,
-      "L_unsafe_jacobian": 1.6937803701614134,
-      "audit_max_rel_dev": 0.00014987560807622202,
       "skipped": 0
      }
     ]
@@ -188,14 +143,9 @@
       "seed": 3006,
       "A_norm": 0.1,
       "B_norm": 0.1,
-      "db": "<work>/lipgen/bins/A0.1_B0.1/seed_3006/n10",
-      "data_root": "<work>/lipgen/bins/A0.1_B0.1",
       "ratio": 64.3053667863991,
-      "ratio_with_jacobian": 44.94767040581596,
       "L_safe": 21.25830149211463,
       "L_unsafe": 0.3305836286219716,
-      "L_unsafe_jacobian": 0.4729566916412186,
-      "audit_max_rel_dev": 9.436121453365587e-05,
       "skipped": 0
      },
      {
@@ -203,14 +153,9 @@
       "seed": 3007,
       "A_norm": 0.1,
       "B_norm": 0.1,
-      "db": "<work>/lipgen/bins/A0.1_B0.1/seed_3007/n10",
-      "data_root": "<work>/lipgen/bins/A0.1_B0.1",
       "ratio": 62.80950306794743,
-      "ratio_with_jacobian": 44.26623883442325,
       "L_safe": 19.3669477389997,
       "L_unsafe": 0.3083442280708462,
-      "L_unsafe_jacobian": 0.4375105780150258,
-      "audit_max_rel_dev": 0.00020714121193055046,
       "skipped": 0
      },
      {
@@ -218,14 +163,9 @@
       "seed": 3008,
       "A_norm": 0.1,
       "B_norm": 0.1,
-      "db": "<work>/lipgen/bins/A0.1_B0.1/seed_3008/n10",
-      "data_root": "<work>/lipgen/bins/A0.1_B0.1",
       "ratio": 54.07258663434389,
-      "ratio_with_jacobian": 40.37694648656478,
       "L_safe": 18.10681417143005,
       "L_unsafe": 0.3348612540745297,
-      "L_unsafe_jacobian": 0.4484443660804067,
-      "audit_max_rel_dev": 0.00015124760626339384,
       "skipped": 0
      }
     ]
@@ -253,14 +193,9 @@
       "seed": 3009,
       "A_norm": 0.8,
       "B_norm": 1.0,
-      "db": "<work>/lipgen/bins/A0.8_B1/seed_3009/n15",
-      "data_root": "<work>/lipgen/bins/A0.8_B1",
       "ratio": 2.871439221392983,
-      "ratio_with_jacobian": 0.626146266180168,
       "L_safe": 15.738094447601462,
       "L_unsafe": 5.480908086212826,
-      "L_unsafe_jacobian": 25.134853144796946,
-      "audit_max_rel_dev": 0.00014873983073393493,
       "skipped": 0
      },
      {
@@ -268,14 +203,9 @@
       "seed": 3010,
       "A_norm": 0.8,
       "B_norm": 1.0,
-      "db": "<work>/lipgen/bins/A0.8_B1/seed_3010/n15",
-      "data_root": "<work>/lipgen/bins/A0.8_B1",
       "ratio": 2.7817619114598395,
-      "ratio_with_jacobian": 0.7199846592306488,
       "L_safe": 16.79744929569513,
       "L_unsafe": 6.038420911040515,
-      "L_unsafe_jacobian": 23.33028777813727,
-      "audit_max_rel_dev": 0.00016829421050645887,
       "skipped": 0
      },
      {
@@ -283,14 +213,9 @@
       "seed": 3011,
       "A_norm": 0.8,
       "B_norm": 1.0,
-      "db": "<work>/lipgen/bins/A0.8_B1/seed_3011/n15",
-      "data_root": "<work>/lipgen/bins/A0.8_B1",
       "ratio": 2.376052602410742,
-      "ratio_with_jacobian": 0.4152385867296795,
       "L_safe": 14.633397331137655,
       "L_unsafe": 6.158700912719953,
-      "L_unsafe_jacobian": 35.24093809871288,
-      "audit_max_rel_dev": 0.0001862463708839357,
       "skipped": 0
      }
     ]
@@ -309,14 +234,9 @@
       "seed": 14,
       "A_norm": 0.5,
       "B_norm": 0.5,
-      "db": "<work>/lipgen/bins/A0.5_B0.5/seed_14/n15",
-      "data_root": "<work>/lipgen/bins/A0.5_B0.5",
       "ratio": 4.3858455665904055,
-      "ratio_with_jacobian": 1.2441774813902955,
       "L_safe": 16.203243021973442,
       "L_unsafe": 3.69443993774044,
-      "L_unsafe_jacobian": 13.023256942303172,
-      "audit_max_rel_dev": 0.00017480847585027437,
       "skipped": 0
      },
      {
@@ -324,14 +244,9 @@
       "seed": 48,
       "A_norm": 0.5,
       "B_norm": 0.5,
-      "db": "<work>/lipgen/bins/A0.5_B0.5/seed_48/n15",
-      "data_root": "<work>/lipgen/bins/A0.5_B0.5",
       "ratio": 5.063500085720125,
-      "ratio_with_jacobian": 1.986712050937023,
       "L_safe": 17.42448847085925,
       "L_unsafe": 3.441194465464527,
-      "L_unsafe_jacobian": 8.770515315815935,
-      "audit_max_rel_dev": 0.00012122125024316421,
       "skipped": 0
      },
      {
@@ -339,14 +254,9 @@
       "seed": 99,
       "A_norm": 0.5,
       "B_norm": 0.5,
-      "db": "<work>/lipgen/bins/A0.5_B0.5/seed_99/n15",
-      "data_root": "<work>/lipgen/bins/A0.5_B0.5",
       "ratio": 4.363545313007485,
-      "ratio_with_jacobian": 1.423989553120679,
       "L_safe": 15.239114000677956,
       "L_unsafe": 3.492369829471235,
-      "L_unsafe_jacobian": 10.701703511294289,
-      "audit_max_rel_dev": 0.0001530033836382172,
       "skipped": 0
      }
     ]
@@ -365,14 +275,9 @@
       "seed": 3012,
       "A_norm": 0.2,
       "B_norm": 0.25,
-      "db": "<work>/lipgen/bins/A0.2_B0.25/seed_3012/n15",
-      "data_root": "<work>/lipgen/bins/A0.2_B0.25",
       "ratio": 15.040690954068655,
-      "ratio_with_jacobian": 6.734577491198631,
       "L_safe": 15.724677468223588,
       "L_unsafe": 1.045475737533847,
-      "L_unsafe_jacobian": 2.334916702461892,
-      "audit_max_rel_dev": 0.0001754409681614666,
       "skipped": 0
      },
      {
@@ -380,14 +285,9 @@
       "seed": 3013,
       "A_norm": 0.2,
       "B_norm": 0.25,
-      "db": "<work>/lipgen/bins/A0.2_B0.25/seed_3013/n15",
-      "data_root": "<work>/lipgen/bins/A0.2_B0.25",
       "ratio": 22.878859359098275,
-      "ratio_with_jacobian": 12.318126685049059,
       "L_safe": 19.083896948091926,
       "L_unsafe": 0.8341279890119522,
-      "L_unsafe_jacobian": 1.5492531807823278,
-      "audit_max_rel_dev": 0.00016472179185189617,
       "skipped": 0
      },
      {
@@ -395,14 +295,9 @@
       "seed": 3014,
       "A_norm": 0.2,
       "B_norm": 0.25,
-      "db": "<work>/lipgen/bins/A0.2_B0.25/seed_3014/n15",
-      "data_root": "<work>/lipgen/bins/A0.2_B0.25",
       "ratio": 16.79609249402958,
-      "ratio_with_jacobian": 7.939066885288284,
       "L_safe": 16.24756233332393,
       "L_unsafe": 0.967341799236898,
-      "L_unsafe_jacobian": 2.046532995386642,
-      "audit_max_rel_dev": 0.00016898188680924964,
       "skipped": 0
      }
     ]
@@ -421,14 +316,9 @@
       "seed": 3015,
       "A_norm": 0.1,
       "B_norm": 0.1,
-      "db": "<work>/lipgen/bins/A0.1_B0.1/seed_3015/n15",
-      "data_root": "<work>/lipgen/bins/A0.1_B0.1",
       "ratio": 64.85367197439818,
-      "ratio_with_jacobian": 37.97055709578235,
       "L_safe": 15.956320065534314,
       "L_unsafe": 0.24603572287831713,
-      "L_unsafe_jacobian": 0.42022875843732865,
-      "audit_max_rel_dev": 0.00018633760467057225,
       "skipped": 0
      },
      {
@@ -436,14 +326,9 @@
       "seed": 3016,
       "A_norm": 0.1,
       "B_norm": 0.1,
-      "db": "<work>/lipgen/bins/A0.1_B0.1/seed_3016/n15",
-      "data_root": "<work>/lipgen/bins/A0.1_B0.1",
       "ratio": 53.39061002652812,
-      "ratio_with_jacobian": 31.590624042369722,
       "L_safe": 16.89424520265252,
       "L_unsafe": 0.3164272742764748,
-      "L_unsafe_jacobian": 0.534786687974057,
-      "audit_max_rel_dev": 0.00016863925119137146,
       "skipped": 0
      },
      {
@@ -451,14 +336,9 @@
       "seed": 3017,
       "A_norm": 0.1,
       "B_norm": 0.1,
-      "db": "<work>/lipgen/bins/A0.1_B0.1/seed_3017/n15",
-      "data_root": "<work>/lipgen/bins/A0.1_B0.1",
       "ratio": 58.631649480775465,
-      "ratio_with_jacobian": 33.757966071658345,
       "L_safe": 17.620422612962617,
       "L_unsafe": 0.3005274927279697,
-      "L_unsafe_jacobian": 0.5219633960043559,
-      "audit_max_rel_dev": 0.0001569730433551575,
       "skipped": 0
      }
     ]
@@ -486,14 +366,9 @@
       "seed": 3018,
       "A_norm": 0.8,
       "B_norm": 1.0,
-      "db": "<work>/lipgen/bins/A0.8_B1/seed_3018/n20",
-      "data_root": "<work>/lipgen/bins/A0.8_B1",
       "ratio": 2.334614493354382,
-      "ratio_with_jacobian": 0.42125843510592414,
       "L_safe": 12.079229049494703,
       "L_unsafe": 5.173971584550229,
-      "L_unsafe_jacobian": 28.67415354296091,
-      "audit_max_rel_dev": 0.00017233019824569595,
       "skipped": 0
      },
      {
@@ -501,14 +376,9 @@
       "seed": 3019,
       "A_norm": 0.8,
       "B_norm": 1.0,
-      "db": "<work>/lipgen/bins/A0.8_B1/seed_3019/n20",
-      "data_root": "<work>/lipgen/bins/A0.8_B1",
       "ratio": 2.337828122430094,
-      "ratio_with_jacobian": 0.5123426501927514,
       "L_safe": 12.528556809021827,
       "L_unsafe": 5.359058131270494,
-      "L_unsafe_jacobian": 24.45347230863639,
-      "audit_max_rel_dev": 0.00015458475639940072,
       "skipped": 0
      },
      {
@@ -516,14 +386,9 @@
       "seed": 3020,
       "A_norm": 0.8,
       "B_norm": 1.0,
-      "db": "<work>/lipgen/bins/A0.8_B1/seed_3020/n20",
-      "data_root": "<work>/lipgen/bins/A0.8_B1",
       "ratio": 2.4775115147193922,
-      "ratio_with_jacobian": 0.4922495697197396,
       "L_safe": 14.072921508874533,
       "L_unsafe": 5.68026482430636,
-      "L_unsafe_jacobian": 28.588997074973364,
-      "audit_max_rel_dev": 0.00020480802090716566,
       "skipped": 0
      }
     ]
@@ -542,14 +407,9 @@
       "seed": 14,
       "A_norm": 0.5,
       "B_norm": 0.5,
-      "db": "<work>/lipgen/bins/A0.5_B0.5/seed_14/n20",
-      "data_root": "<work>/lipgen/bins/A0.5_B0.5",
       "ratio": 4.909919358499832,
-      "ratio_with_jacobian": 1.4922670031927723,
       "L_safe": 15.563583784435165,
       "L_unsafe": 3.169824725836319,
-      "L_unsafe_jacobian": 10.429489998194812,
-      "audit_max_rel_dev": 0.00015359813479010054,
       "skipped": 0
      },
      {
@@ -557,14 +417,9 @@
       "seed": 48,
       "A_norm": 0.5,
       "B_norm": 0.5,
-      "db": "<work>/lipgen/bins/A0.5_B0.5/seed_48/n20",
-      "data_root": "<work>/lipgen/bins/A0.5_B0.5",
       "ratio": 4.909909684913595,
-      "ratio_with_jacobian": 1.7209776328621507,
       "L_safe": 15.192385687370237,
       "L_unsafe": 3.094229153348998,
-      "L_unsafe_jacobian": 8.827764752586496,
-      "audit_max_rel_dev": 0.00015516491383882336,
       "skipped": 0
      },
      {
@@ -572,14 +427,9 @@
       "seed": 99,
       "A_norm": 0.5,
       "B_norm": 0.5,
-      "db": "<work>/lipgen/bins/A0.5_B0.5/seed_99/n20",
-      "data_root": "<work>/lipgen/bins/A0.5_B0.5",
       "ratio": 4.871229496026844,
-      "ratio_with_jacobian": 1.4881120864302402,
       "L_safe": 15.240606343909992,
       "L_unsafe": 3.128698074344639,
-      "L_unsafe_jacobian": 10.2415715072041,
-      "audit_max_rel_dev": 0.00013665007813923324,
       "skipped": 0
      }
     ]
@@ -598,14 +448,9 @@
       "seed": 3021,
       "A_norm": 0.2,
       "B_norm": 0.25,
-      "db": "<work>/lipgen/bins/A0.2_B0.25/seed_3021/n20",
-      "data_root": "<work>/lipgen/bins/A0.2_B0.25",
       "ratio": 13.045437710286707,
-      "ratio_with_jacobian": 5.5517469060241025,
       "L_safe": 13.689920159187327,
       "L_unsafe": 1.0494028995587037,
-      "L_unsafe_jacobian": 2.4658761270858074,
-      "audit_max_rel_dev": 0.0001848797893717613,
       "skipped": 0
      },
      {
@@ -613,14 +458,9 @@
       "seed": 3022,
       "A_norm": 0.2,
       "B_norm": 0.25,
-      "db": "<work>/lipgen/bins/A0.2_B0.25/seed_3022/n20",
-      "data_root": "<work>/lipgen/bins/A0.2_B0.25",
       "ratio": 13.802831325235251,
-      "ratio_with_jacobian": 5.614996210122822,
       "L_safe": 13.738662273939015,
       "L_unsafe": 0.9953510225703535,
-      "L_unsafe_jacobian": 2.4467803289289303,
-      "audit_max_rel_dev": 0.00017913992457585515,
       "skipped": 0
      },
      {
@@ -628,14 +468,9 @@
       "seed": 3023,
       "A_norm": 0.2,
       "B_norm": 0.25,
-      "db": "<work>/lipgen/bins/A0.2_B0.25/seed_3023/n20",
-      "data_root": "<work>/lipgen/bins/A0.2_B0.25",
       "ratio": 14.129163440804065,
-      "ratio_with_jacobian": 6.496434650359367,
       "L_safe": 12.964691401758156,
       "L_unsafe": 0.9175837944033549,
-      "L_unsafe_jacobian": 1.995662559468828,
-      "audit_max_rel_dev": 0.00017706666500771906,
       "skipped": 0
      }
     ]
@@ -654,14 +489,9 @@
       "seed": 3024,
       "A_norm": 0.1,
       "B_norm": 0.1,
-      "db": "<work>/lipgen/bins/A0.1_B0.1/seed_3024/n20",
-      "data_root": "<work>/lipgen/bins/A0.1_B0.1",
       "ratio": 53.13331312326714,
-      "ratio_with_jacobian": 26.370220886588392,
       "L_safe": 14.237982446084215,
       "L_unsafe": 0.2679671492167761,
-      "L_unsafe_jacobian": 0.5399265522772128,
-      "audit_max_rel_dev": 0.00019789342012832556,
       "skipped": 0
      },
      {
@@ -669,14 +499,9 @@
       "seed": 3025,
       "A_norm": 0.1,
       "B_norm": 0.1,
-      "db": "<work>/lipgen/bins/A0.1_B0.1/seed_3025/n20",
-      "data_root": "<work>/lipgen/bins/A0.1_B0.1",
       "ratio": 55.030571655937145,
-      "ratio_with_jacobian": 26.475152555556512,
       "L_safe": 15.00196965048567,
       "L_unsafe": 0.27261155388828556,
-      "L_unsafe_jacobian": 0.5666433694387574,
-      "audit_max_rel_dev": 0.00018120287359291165,
       "skipped": 0
      },
      {
@@ -684,14 +509,9 @@
       "seed": 3026,
       "A_norm": 0.1,
       "B_norm": 0.1,
-      "db": "<work>/lipgen/bins/A0.1_B0.1/seed_3026/n20",
-      "data_root": "<work>/lipgen/bins/A0.1_B0.1",
       "ratio": 70.89130023667484,
-      "ratio_with_jacobian": 36.77009634586551,
       "L_safe": 15.231273524782353,
       "L_unsafe": 0.2148539168266323,
-      "L_unsafe_jacobian": 0.4142299052337126,
-      "audit_max_rel_dev": 0.0001311024378551906,
       "skipped": 0
      }
     ]
