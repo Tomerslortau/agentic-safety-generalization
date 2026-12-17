@@ -41,6 +41,7 @@ def main():
     p.add_argument("--data-root", required=True)
     p.add_argument("--out-dir", required=True)
     p.add_argument("--runs-root", required=True)
+    p.add_argument("--ratio-root", help="read ratio.json from here (ratio.py --out-root) instead of the databases")
     p.add_argument("--python", default=os.environ.get("PYTHON", "python"))
     args = p.parse_args()
 
@@ -48,7 +49,8 @@ def main():
     for m, a, b, s in read_spec(args.spec):
         data_root = db_root(args.data_root, a, b)
         db = os.path.join(data_root, f"seed_{s}", f"n{m}")
-        r = json.load(open(os.path.join(db, "ratio.json")))
+        rdir = os.path.join(args.ratio_root, os.path.relpath(db, args.data_root)) if args.ratio_root else db
+        r = json.load(open(os.path.join(rdir, "ratio.json")))
         meta = json.load(open(os.path.join(db, "meta.json")))
         assert meta["num_attempted"] == 800 * m ** 2, f"{db}: not a full database"
         bins.setdefault(m, {}).setdefault((a, b), []).append(dict(

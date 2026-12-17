@@ -1,6 +1,6 @@
 #!/bin/bash
 # Reproduce the linear-quadratic imitation results of the paper (Table 1, top four rows;
-# Tables 2, 3 and 5) with the settings of Appendix L.2 (defined in paper_settings.py).
+# Tables 2, 3 and 5) with the settings of Appendix L.2 (imitation_config.py).
 #
 #   bash run_paper.sh data  <work-dir> <cpu-workers>     # 9 databases -> <work-dir>/data
 #   bash run_paper.sh jobs  <work-dir>                   # write <work-dir>/jobs_imitation.tsv
@@ -20,8 +20,7 @@ case $STAGE in
   data)
     mkdir -p "$WORK"
     cd "$HERE"
-    $PYTHON generate_database.py --seeds 14 48 99 --dimensions 10 15 20 --systems-per-n2 800 \
-        --data-root "$WORK/data" --workers "${3:?cpu workers}"
+    $PYTHON generate_database.py --data-root "$WORK/data" --workers "${3:?cpu workers}"
     ;;
   jobs)
     mkdir -p "$WORK"

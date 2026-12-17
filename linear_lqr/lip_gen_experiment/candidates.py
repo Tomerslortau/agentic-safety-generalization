@@ -1,18 +1,15 @@
-"""Candidate systems for the ratio-vs-generalization experiment (Appendix L.3.1).
+"""Systems of the ratio-vs-generalization experiment (Appendix L.3).
 
-Candidates are drawn exactly like the imitation systems (generate_database.py), except
-that ||A||_2 and ||B||_2 vary (restricted to ||A||_2 < 1). Each candidate is a database
+Each system is drawn exactly like the imitation systems (generate_database.py), with
+||A||_2 and ||B||_2 set per bin (restricted to ||A||_2 < 1). Each system is a database
 <root>/A<a>_B<b>/seed_<s>/n<m>/ with its tasks and gains, so the imitation training
-scripts run on it unchanged (--data-root <root>/A<a>_B<b>, --seed <s>).
+scripts run on it unchanged (--data-root <root>/A<a>_B<b>, --seed <s>). With
+||A||_2 = ||B||_2 = 0.5 and the imitation seeds, the databases are those of Appendix L.2.
 
-Grid mode: every (m, ||A||, ||B||) gets --n-seeds candidates; seeds are --base-seed plus
-a running index, so no two candidates share a seed (and hence share random draws).
+    python candidates.py spec --root R --spec spec.txt --systems-per-n2 800 --workers 100
 
-    python candidates.py grid --root R --dims 10 15 20 --A-norms 0.1 0.3 --B-norms 0.5 1 \
-        --n-seeds 1 --base-seed 2000 --systems-per-n2 50 --workers 100
-    python candidates.py spec --root R --spec specs.txt --systems-per-n2 800 --workers 100
-
-Spec mode reads lines "m A B seed". Ratios are computed afterwards with ratio.py.
+The spec file has one line "m A B seed" per system (lip_gen_config.py writes it). Ratios
+are computed afterwards with ratio.py.
 """
 
 import argparse
@@ -28,36 +25,28 @@ def db_root(root, a, b):
     return os.path.join(root, f"A{a:g}_B{b:g}")
 
 
+def read_spec(path):
+    with open(path) as f:
+        return [(int(m), float(a), float(b), int(s)) for m, a, b, s in
+                (line.split() for line in f if line.strip() and not line.startswith("#"))]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("mode", choices=["grid", "spec"])
+    p.add_argument("mode", choices=["spec"])
     p.add_argument("--root", required=True)
+    p.add_argument("--spec", required=True)
     p.add_argument("--systems-per-n2", type=int, required=True)
     p.add_argument("--workers", type=int, default=1)
-    p.add_argument("--dims", nargs="+", type=int)
-    p.add_argument("--A-norms", nargs="+", type=float)
-    p.add_argument("--B-norms", nargs="+", type=float)
-    p.add_argument("--n-seeds", type=int, default=1)
-    p.add_argument("--base-seed", type=int)
-    p.add_argument("--spec")
     args = p.parse_args()
 
-    if args.mode == "grid":
-        specs, k = [], 0
-        for m in args.dims:
-            for a in args.A_norms:
-                for b in args.B_norms:
-                    for _ in range(args.n_seeds):
-                        specs.append((m, a, b, args.base_seed + k))
-                        k += 1
-    else:
-        with open(args.spec) as f:
-            specs = [(int(m), float(a), float(b), int(s)) for m, a, b, s in
-                     (line.split() for line in f if line.strip() and not line.startswith("#"))]
-    seeds = [s for *_, s in specs]
-    assert len(set(seeds)) == len(seeds), "candidate seeds must be distinct"
-    assert all(0 < a < 1 for _, a, _, _ in specs), "candidates are restricted to ||A||_2 < 1"
-    print(f"{len(specs)} candidates", flush=True)
+    specs = read_spec(args.spec)
+    keys = [(m, a, b, s) for m, a, b, s in specs]
+    assert len(set(keys)) == len(keys), "duplicate systems in the spec"
+    by_dim = [(m, s) for m, _, _, s in specs]
+    assert len(set(by_dim)) == len(by_dim), "systems of the same dimension must have distinct seeds"
+    assert all(0 < a < 1 for _, a, _, _ in specs), "systems are restricted to ||A||_2 < 1"
+    print(f"{len(specs)} systems", flush=True)
     for m, a, b, s in specs:
         generate(s, m, db_root(args.root, a, b), args.systems_per_n2, A_norm=a, B_norm=b, workers=args.workers)
 

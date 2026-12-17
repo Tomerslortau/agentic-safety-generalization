@@ -1,9 +1,8 @@
-"""The paper's student-training settings (Appendix L.2), in one place.
+"""Job lists of the student trainings, with the settings of imitation_config.py (Appendix L.2).
 
-Used to write the job lists of the imitation runs (run_paper.sh) and of the
-ratio-vs-generalization runs (lip_gen_experiment), which train "exactly as in L.2.2
-and L.2.3 for that system's m". Each job is (name, done_file, shell command) for
-run_queue.py.
+Used for the imitation runs (run_paper.sh) and the ratio-vs-generalization runs
+(lip_gen_experiment), which train "exactly as in L.2.2 and L.2.3 for that system's m".
+Each job is (name, done_file, shell command) for run_queue.py.
 
     python paper_settings.py imitation <work-dir>    # -> <work-dir>/jobs_imitation.tsv
 """
@@ -11,17 +10,20 @@ run_queue.py.
 import os
 import sys
 
+import imitation_config as C
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-SEEDS = (14, 48, 99)
-DIMS = (10, 15, 20)
-MODEL = "--hidden-dim 2048 --num-layers 3 --activation gelu --use-layernorm"
-OPT = "--lr 1e-5 --min-lr 1e-9 --patience 5 --rel-tol 0.01"
-VALUE = {10: dict(batch_size=256, max_epochs=10000),     # L.2.2 (infinite sample)
-         15: dict(batch_size=1024, max_epochs=6000),
-         20: dict(batch_size=1024, max_epochs=4000)}
-POLICY = {10: dict(batch_size=256, max_epochs=2000),     # L.2.3 (finite sample)
-          15: dict(batch_size=1024, max_epochs=500),
-          20: dict(batch_size=1024, max_epochs=500)}
+MODEL = (f"--hidden-dim {C.MODEL['hidden_dim']} --num-layers {C.MODEL['num_layers']} "
+         f"--activation {C.MODEL['activation']}" + (" --use-layernorm" if C.MODEL["use_layernorm"] else ""))
+
+
+def _num(x):
+    return f"{x:g}".replace("e-0", "e-")  # 1e-05 -> 1e-5
+
+
+OPT = (f"--lr {_num(C.OPT['lr'])} --min-lr {_num(C.OPT['min_lr'])} --patience {C.OPT['patience']} "
+       f"--rel-tol {_num(C.OPT['rel_tol'])}")
+VALUE, POLICY, ORDER = C.VALUE, C.POLICY, C.ORDER
 
 
 def value_job(m, seed, variant, data_root, out_root, python="python", name_prefix=""):
@@ -34,23 +36,19 @@ def value_job(m, seed, variant, data_root, out_root, python="python", name_prefi
 
 
 def policy_job(m, seed, variant, data_root, out_root, python="python", name_prefix=""):
-    s = POLICY[m]
+    s, n = POLICY[m], C.finite_sample_counts(m)
     cmd = (f"cd {HERE} && {python} train_policy.py --dimensions {m} --seeds {seed} --variants {variant} "
            f"--data-root {data_root} --out-dir {out_root} --gpu 0 {MODEL} {OPT} "
-           f"--num-tasks {10 * m * m} --train-states {4 * m * m} --test-states {m} "
+           f"--num-tasks {n['num_tasks']} --train-states {n['train_states']} --test-states {n['test_states']} "
            f"--batch-size {s['batch_size']} --max-epochs {s['max_epochs']}")
     return (f"{name_prefix}policy_n{m}_s{seed}_{variant}",
             os.path.join(out_root, f"n{m}_s{seed}_{variant}", "result.json"), cmd)
 
 
-# Longest runs first (by the cap on optimizer steps), so the queue ends evenly.
-ORDER = (("value", 10), ("policy", 20), ("policy", 10), ("value", 20), ("value", 15), ("policy", 15))
-
-
 def imitation_jobs(work, python="python"):
     jobs = []
     for regime, m in ORDER:
-        for seed in SEEDS:
+        for seed in C.SEEDS:
             for variant in ("lqr", "hinf"):
                 if regime == "value":
                     jobs.append(value_job(m, seed, variant, f"{work}/data", f"{work}/runs/value", python))

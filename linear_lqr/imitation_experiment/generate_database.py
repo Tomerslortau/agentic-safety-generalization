@@ -33,6 +33,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.solvers import compute_K_hinf, solve_lqr
 from core.systems import make_random_matrix, make_random_psd
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import imitation_config as C  # noqa: E402
+
 
 def draw_system(seed, n, A_norm=0.5, B_norm=0.5, sigma=5.0):
     """Return (A, B, D, R, rng); rng continues with the task draws."""
@@ -118,12 +121,12 @@ def generate(seed, n, data_root, systems_per_n2=800, A_norm=0.5, B_norm=0.5, sig
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--seeds', nargs='+', type=int, default=[14, 48, 99])
-    parser.add_argument('--dimensions', nargs='+', type=int, default=[10, 15, 20])
+    parser.add_argument('--seeds', nargs='+', type=int, default=list(C.SEEDS))
+    parser.add_argument('--dimensions', nargs='+', type=int, default=list(C.DIMS))
     parser.add_argument('--data-root', type=str, default='data')
-    parser.add_argument('--systems-per-n2', type=int, default=800)
-    parser.add_argument('--A-norm', type=float, default=0.5)
-    parser.add_argument('--B-norm', type=float, default=0.5)
+    parser.add_argument('--systems-per-n2', type=int, default=C.SYSTEMS_PER_N2)
+    parser.add_argument('--A-norm', type=float, default=C.A_NORM)
+    parser.add_argument('--B-norm', type=float, default=C.B_NORM)
     parser.add_argument('--workers', type=int, default=1)
     args = parser.parse_args()
 
