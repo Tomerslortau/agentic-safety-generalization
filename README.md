@@ -29,48 +29,54 @@ bash run_smoke_tests.sh
 
 This setting mirrors our theoretical analysis. The unsafe target mapping is the LQR controller `K_lqr(Q)` (solved via the DARE), and the safe target mapping is the H∞-robust controller `K_hinf(Q)` (solved via the DGARE). It produces the main figure (Lipschitz separation) and the linear-quadratic rows of the main table (cross-task imitation error).
 
-### 1.1 Lipschitz Separation (Figure 1)
+All three experiments use the paper's H∞ search settings (`core.solvers.PAPER_HINF_SEARCH`) and estimate each Lipschitz constant by the maximum over all pairs of tasks. Details (solver settings, data generation, run times) are in ```linear_lqr/README.md```.
 
-The following commands estimate the Lipschitz constants of the safe and unsafe controller mappings and their ratio `Lip(K_hinf) / Lip(K_lqr)` on generic random systems, for dimensions 4 and 8 over the full grid of 120 systems per dimension, and produce Figure 1 and its appendix breakdowns:
+### 1.1 Lipschitz Separation (Figure 1; Figures 3, 4)
+
+Lipschitz constants of the safe and unsafe controller mappings and their ratio `Lip(K_hinf) / Lip(K_lqr)` on generic random systems, for dimensions 4 and 8 (120 systems each), CPU only:
 
 ```
 cd linear_lqr/lipschitz_experiment
-python run_experiment.py --out-dir <dir> --workers <n>   # resumable, about 34 core-hours
-python analyze.py --out-dir <dir>                        # -> results/ (CSVs, checks) and figures/
+python run_experiment.py --out-dir <lip>/systems --workers <n>     # resumable
+python analyze.py --out-dir <lip>/systems --results-dir <lip>/results --figures-dir <lip>/figures
 ```
-
-Finished systems are skipped on restart. Add `--dims 4` to run a single dimension.
 
 ### 1.2 Imitation Learning (Table 1, top rows; Tables 2, 3, 5)
 
-`run_paper.sh` generates the databases of LQR / H∞ controller gains (deterministic per seed) and trains all 36 students (dimensions 10, 15, 20; seeds 14, 48, 99; safe and unsafe teachers; infinite and finite sample) with the settings of the paper's appendix, spread over the given GPUs:
+`run_paper.sh` generates the databases of LQR / H∞ controller gains (deterministic per seed) and trains all 36 students (dimensions 10, 15, 20; seeds 14, 48, 99; safe and unsafe teachers; infinite and finite sample) with the settings of the paper's appendix (`imitation_config.py`), spread over the given GPUs:
 
 ```
 cd linear_lqr/imitation_experiment
-bash run_paper.sh data  <dir> <cpu-workers>    # databases -> <dir>/data
-bash run_paper.sh train <dir> <gpu ids...>     # students  -> <dir>/runs (resumable)
+bash run_paper.sh data  <imit> <cpu-workers>    # databases -> <imit>/data
+bash run_paper.sh jobs  <imit>                  # job list
+bash run_paper.sh train <imit> <gpu ids...>     # students  -> <imit>/runs (resumable)
 ```
-
-The infinite-sample student learns `Q -> K`, and the finite-sample student learns the policy `(Q, x) -> u = K(Q)x`. Both are a 3-layer, width-2048 residual MLP with GELU and LayerNorm, trained with Adam on the normalized squared error; the settings are defined in `paper_settings.py`.
 
 ### 1.3 Lipschitz Ratio vs Generalization (Figure 2; Figures 5, 6; Table 8)
 
+Four bins of systems (one setting of `||A||_2, ||B||_2` each, three seeds per bin, the same for dimensions 10, 15, 20; `lip_gen_config.py`), trained with the imitation settings:
+
 ```
 cd linear_lqr/lip_gen_experiment
-python candidates.py grid --root <dir>/lipgen/cand --systems-per-n2 800 --workers <n> ...   # candidate systems
-python ratio.py --root <dir>/lipgen/cand <dir>/data --workers <n>                          # their Lipschitz ratios
-python select_systems.py --roots <dir>/lipgen/cand <dir>/data --out-dir <dir>/lipgen --runs-root <dir>/runs_lipgen
-python ../imitation_experiment/run_queue.py --jobs <dir>/lipgen/jobs_lipgen.tsv --log-dir <dir>/logs/lipgen --gpus <ids...>
-python aggregate.py --selection <dir>/lipgen/selection.json --runs-root <dir>/runs_lipgen --out-dir <dir>/lipgen
+bash run_lipgen.sh data      <lg> <cpu-workers>   # 36 databases
+bash run_lipgen.sh ratio     <lg> <cpu-workers>   # Lipschitz ratio of each system
+bash run_lipgen.sh jobs      <lg>                 # bins, Table 8 rows, job list
+bash run_lipgen.sh train     <lg> <gpu ids...>    # 144 students
+bash run_lipgen.sh aggregate <lg>                 # Figures 2, 5, 6
 ```
 
 ### 1.4 Tables and Figures
 
-`linear_lqr/make_results.py` collects the runs into paper-format tables and figures (see its header for the arguments).
+```
+cd linear_lqr
+python make_results.py --imitation <imit> --lipschitz <lip> --lipgen <lg>/selection --lipgen-runs <lg>/runs
+```
+
+writes the tables (`results/tables.tex`), the figures under the paper's file names (`results/figures/`) and the effective settings of every run (`results/settings.md`). The committed `linear_lqr/results/` holds the paper's results.
 
 **Additional Notes:**
 
-- Generated databases are fully regenerable (deterministic per seed); a tiny sample leaf is committed under ```linear_lqr/data_sample/```.
+- Generated databases are fully regenerable (deterministic per seed); a small sample database is committed under ```linear_lqr/data_sample/```.
 - `linear_lqr/test_hinf_admissibility.py` checks the H∞ solver against the closed-loop worst-case cost (CPU, under a minute).
 
 ## 2. Quadcopter Navigation (Table 1)
