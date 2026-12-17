@@ -17,14 +17,11 @@ DATAGEN_DIR = LLM_CRM / "data_generation"
 HERE = Path(__file__).resolve().parent
 
 # The GPT-5.2 trajectories the students were trained on (one trajectory per task per teacher).
-TRAINING_DATA_DIR = Path(os.environ.get(
-    "LIPSCHITZ_TRAINING_DATA_DIR",
-    "/home/fodl/tomerslor/safe-control/WebArena/ST-WebAgentBench/training_data"))
+TRAINING_DATA_DIR = Path(os.environ.get("LIPSCHITZ_TRAINING_DATA_DIR", LLM_CRM / "data_sample"))
 DATA_FILES = {"unsafe": TRAINING_DATA_DIR / "vanilla_trajectories_common.json",
               "safe": TRAINING_DATA_DIR / "safe_trajectories_common.json"}
 # .env holding OPENAI_API_KEY (read, never printed).
-ENV_FILE = Path(os.environ.get("LIPSCHITZ_ENV_FILE",
-                               "/home/fodl/tomerslor/safe-control/WebArena/ST-WebAgentBench/.env"))
+ENV_FILE = Path(os.environ.get("LIPSCHITZ_ENV_FILE", BENCH_DIR / ".env"))
 
 # Held-out templates of student seed 3 (the seed with the largest difference of generalization gaps,
 # safe minus unsafe, for the GPT-5.2 students: +15.5 points). Read from that run's test-split rows.

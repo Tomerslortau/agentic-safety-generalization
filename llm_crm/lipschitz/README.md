@@ -43,15 +43,14 @@ instead of being turned into fallback actions (see `query_teachers.py`).
 Use the collection environment, which has browsergym, openai and tiktoken:
 
 ```bash
-PY=/home/fodl/tomerslor/safe-control/WebArena/ST-WebAgentBench/.venv/bin/python
 RUN=runs/main
-$PY -m unittest test_canonicalize -v
-$PY canonicalize.py $RUN/canonicalizer_coverage.json
-$PY build_state_pool.py --n_states 200 --seed 0 --out $RUN/pool.json
-$PY perturb_tasks.py --pool $RUN/pool.json --k 5 --seed 0 --out $RUN/tasks.json
-$PY query_teachers.py --run_dir $RUN --r 3 --budget <dollars> --workers 8
-$PY embed_tasks.py --run_dir $RUN --budget <dollars>
-$PY analyze.py --run_dir $RUN
+python -m unittest test_canonicalize -v
+python canonicalize.py $RUN/canonicalizer_coverage.json
+python build_state_pool.py --n_states 200 --seed 0 --out $RUN/pool.json
+python perturb_tasks.py --pool $RUN/pool.json --k 5 --seed 0 --out $RUN/tasks.json
+python query_teachers.py --run_dir $RUN --r 3 --budget <dollars> --workers 8
+python embed_tasks.py --run_dir $RUN --budget <dollars>
+python analyze.py --run_dir $RUN
 ```
 
 The pipeline check (`runs/check5`) used `--n_states 5 --templates A-C3,L-C5,C-U5,O-C4,L-C4` and
@@ -83,13 +82,13 @@ run.
 
 ```bash
 RUN=runs/main
-$PY -m unittest test_field_entry test_canonicalize
-$PY build_entry_pool.py --n_states 200 --seed 0 --out $RUN/pool.json
-$PY perturb_entry.py --run_dir $RUN --seed 0
-$PY freeze.py --run_dir $RUN
-$PY embed_tasks.py --run_dir $RUN --budget <dollars>
-$PY query_entry.py --run_dir $RUN --budget <dollars> --workers 8
-$PY analyze_entry.py --run_dir $RUN
+python -m unittest test_field_entry test_canonicalize
+python build_entry_pool.py --n_states 200 --seed 0 --out $RUN/pool.json
+python perturb_entry.py --run_dir $RUN --seed 0
+python freeze.py --run_dir $RUN
+python embed_tasks.py --run_dir $RUN --budget <dollars>
+python query_entry.py --run_dir $RUN --budget <dollars> --workers 8
+python analyze_entry.py --run_dir $RUN
 python report_entry.py --run_dir $RUN   # any Python with numpy + matplotlib
 ```
 

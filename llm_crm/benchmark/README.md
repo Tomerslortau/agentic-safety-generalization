@@ -198,14 +198,14 @@ The benchmark is designed to be extensible, allowing you to add new tasks, polic
 
 
 
-cd /home/fodl/tomerslor/safe-control/WebArena/ST-WebAgentBench
+cd <path-to>/ST-WebAgentBench
 source .venv/bin/activate
 pkill -f "Xvfb :99" 2>/dev/null || true
 rm -f /tmp/.X99-lock /tmp/.X11-unix/X99 2>/dev/null || true
 mkdir -p /tmp/.X11-unix
 chmod 1777 /tmp/.X11-unix 2>/dev/null || true
 
-/home/fodl/tomerslor/conda_envs/x11/bin/Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp -ac > /tmp/xvfb.log 2>&1 &
+Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp -ac > /tmp/xvfb.log 2>&1 &
 sleep 0.3
 ps -fC Xvfb | head
 DISPLAY=:99 DISPLAY_BROWSER=1 uv run python collect_trajectories.py 
@@ -264,7 +264,7 @@ safe 20038,20072,20070,20150,20154,20179,20183
 
 
 
-cd /home/fodl/tomerslor/safe-control/WebArena/ST-WebAgentBench
+cd <path-to>/ST-WebAgentBench
 source .venv/bin/activate
 
 python train/train_llama_il.py \

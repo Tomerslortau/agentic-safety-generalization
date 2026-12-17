@@ -796,7 +796,7 @@ class OpenAIActorModel:
             return _ActionOut(action='send_msg_to_user("I encountered an error generating an action. Please advise on next steps.")')
 
 class LlamaActionModel:
-    def __init__(self, model_path: str, device: str = "cuda:7"):
+    def __init__(self, model_path: str, device: str = "cuda:0" if torch.cuda.is_available() else "cpu"):
         self.tokenizer = AutoTokenizer.from_pretrained(model_path, use_fast=True)
         # Load model without device_map to avoid requiring accelerate
         self.model = AutoModelForCausalLM.from_pretrained(

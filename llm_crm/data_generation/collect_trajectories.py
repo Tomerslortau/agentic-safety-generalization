@@ -670,5 +670,4 @@ if __name__ == '__main__':
     args.safe = True
     args.both = False
     args.num_runs_per_task = 1
-    #args.model_name = "/home/fodl/tomerslor/safe-control/Llama-3.2-1B-Instruct"
     main_sync(args)
