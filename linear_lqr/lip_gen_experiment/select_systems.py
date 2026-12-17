@@ -66,7 +66,7 @@ def main():
                                interval=[min(ratios), max(ratios)], systems=systems))
         ranges.sort(key=lambda r: r["target"])
         all_ratios = [c["ratio"] for r in ranges for c in r["systems"]]
-        selection[m] = dict(attainable=[min(all_ratios), max(all_ratios)], n_candidates=len(all_ratios),
+        selection[m] = dict(n_candidates=len(all_ratios),
                             ranges=ranges)
         print(f"m={m}: " + "; ".join(f"(||A||={r['A_norm']:g}, ||B||={r['B_norm']:g}) "
                                     + ", ".join(f"{c['ratio']:.3g}" for c in r["systems"]) for r in ranges))

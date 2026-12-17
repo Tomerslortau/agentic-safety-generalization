@@ -3,7 +3,7 @@
 ## Solver (all experiments; core.solvers.PAPER_HINF_SEARCH)
 
 ```
-{"gamma_floor": 0.01, "gamma_cap": 100000.0, "bracket_factor": 10.0, "tol_rel": 0.0001, "max_bisect": 100, "tol_p": 1e-06, "maxit_p": 500, "require_closed_loop_stable": true}
+{"gamma_floor": 0.01, "gamma_cap": 100000.0, "bracket_factor": 10.0, "tol_rel": 0.0001, "max_bisect": 100, "tol_p": 1e-06, "maxit_p": 500, "require_closed_loop_stable": true, "require_admissible": true}
 ```
 
 ## Imitation data (generate_database.py)

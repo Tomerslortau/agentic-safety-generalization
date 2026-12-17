@@ -18,6 +18,7 @@ its counterpart minus the sum of their standard deviations (the paper's rule).
 
 import argparse
 import glob
+import inspect
 import json
 import os
 import shutil
@@ -28,11 +29,17 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "imitation_experiment"))
-from core.solvers import PAPER_HINF_SEARCH  # noqa: E402
+from core.solvers import PAPER_HINF_SEARCH, find_min_gamma_for_Q  # noqa: E402
 import imitation_config as IC  # noqa: E402
 
 SCALE = 1e4
 DIMS = (10, 15, 20)
+
+
+def solver_settings():
+    """PAPER_HINF_SEARCH plus the admissibility check, at its value in the gamma search."""
+    check = inspect.signature(find_min_gamma_for_Q).parameters["require_admissible"].default
+    return dict(PAPER_HINF_SEARCH, require_admissible=check)
 
 
 def imitation_numbers(work):
@@ -162,7 +169,7 @@ def main():
     metas = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(args.imitation, "data", "seed_*", "n*", "meta.json")))]
     settings = ["# Effective settings of the LQ experiments", "",
                 "## Solver (all experiments; core.solvers.PAPER_HINF_SEARCH)", "",
-                "```", json.dumps(PAPER_HINF_SEARCH), "```", "",
+                "```", json.dumps(solver_settings()), "```", "",
                 "## Imitation data (generate_database.py)", "",
                 f"Seeds {', '.join(map(str, IC.SEEDS))}; m in {{{', '.join(map(str, IC.DIMS))}}}; "
                 f"{IC.SYSTEMS_PER_N2} m^2 tasks; ||A||_2 = {IC.A_NORM:g}, ||B||_2 = {IC.B_NORM:g}; "
