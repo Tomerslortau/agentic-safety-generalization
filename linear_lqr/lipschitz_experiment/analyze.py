@@ -32,24 +32,7 @@ Y_LABEL = r"$\mathrm{Lip}(K_{\mathrm{safe}})\; / \;\mathrm{Lip}(K_{\mathrm{unsaf
 
 # ── Results and checks ────────────────────────────────────────────────────────
 
-def use_pairwise(df):
-    """Estimate L_unsafe by the pairwise maximum alone, like L_safe.
-
-    The per-system records estimate L_unsafe as the maximum of the pairwise estimate and the
-    spectral norm of the Jacobian of Q -> K_lqr; the with-Jacobian values are kept in
-    *_with_jacobian columns. The rank-one variants (no_rank_one) are only available with the
-    Jacobian and are reported as such.
-    """
-    df = df.copy()
-    for col in ("ratio", "L_unsafe", "ratio_without_floor_tasks"):
-        df[f"{col}_with_jacobian"] = df[col]
-    df["ratio_without_floor_tasks"] = df["ratio_without_floor_tasks"] * df["L_unsafe"] / df["L_unsafe_pairwise"]
-    df["ratio"] = df["ratio_pairwise_only"]
-    df["L_unsafe"] = df["L_unsafe_pairwise"]
-    return df
-
-
-def load_results(out_dir, results_dir, ratio="pairwise"):
+def load_results(out_dir, results_dir):
     """Read the per-system JSON files and write one CSV per dimension."""
     records = []
     for path in glob.glob(os.path.join(out_dir, "*.json")):
@@ -58,7 +41,6 @@ def load_results(out_dir, results_dir, ratio="pairwise"):
     if not records:
         raise SystemExit(f"No result files in {out_dir}")
     df = pd.DataFrame(records).sort_values(["m", "norm_Rinv", "norm_B", "norm_A", "seed_index"])
-    df = use_pairwise(df) if ratio == "pairwise" else df
     os.makedirs(results_dir, exist_ok=True)
     frames = {int(m): group.reset_index(drop=True) for m, group in df.groupby("m")}
     for m, group in frames.items():
@@ -70,19 +52,11 @@ def _range(values):
     return dict(min=float(values.min()), median=float(values.median()), max=float(values.max()))
 
 
-def _n_changed(a, b):
-    return int(((a / b - 1.0).abs() > 1e-12).sum())
-
-
 def summarize(df):
     holds = df["assumption_1_holds"].astype(bool)
     violated = df.loc[~holds, ["norm_A", "norm_B", "norm_Rinv"]].drop_duplicates()
     log_ratio = np.log(df["ratio"]).groupby(df["norm_A"])
-    pairwise = "ratio_with_jacobian" in df
-    jac = dict(ratio=df["ratio_with_jacobian"] if pairwise else df["ratio"],
-               L_unsafe=df["L_unsafe_with_jacobian"] if pairwise else df["L_unsafe"])
     return dict(
-        L_unsafe_estimate="pairwise" if pairwise else "max(pairwise, Jacobian)",
         n_systems=len(df),
         ratio=_range(df["ratio"]),
         n_ratio_gt_1=int((df["ratio"] > 1.0).sum()),
@@ -96,20 +70,9 @@ def summarize(df):
         n_tasks=int(df["n_tasks"].sum()),
         n_infeasible=int(df["n_infeasible"].sum()),
         n_systems_with_infeasible=int((df["n_infeasible"] > 0).sum()),
-        audit_max_rel_dev=float(df["audit_max_rel_dev"].max()) if "audit_max_rel_dev" in df else None,
-        n_systems_audit_above_tol=int((df["audit_n_above_tol"] > 0).sum()) if "audit_n_above_tol" in df else None,
         n_redraws=int(df["n_redraws"].sum()),
         n_tasks_clipped=int(df["n_tasks_clipped"].sum()),
         n_tasks_renormalized=int(df["n_tasks_renormalized"].sum()),
-        n_gamma_at_floor=int(df["n_gamma_at_floor"].sum()),
-        n_floor_tasks_change_ratio=_n_changed(df["ratio"], df["ratio_without_floor_tasks"]),
-        max_jacobian_fd_rel_error=float(df["jacobian_fd_rel_error"].max()),
-        jacobian_over_pairwise_L_unsafe=_range(df["L_unsafe_jacobian"] / df["L_unsafe_pairwise"]),
-        with_jacobian_ratio_over_pairwise_only_ratio=_range(jac["ratio"] / df["ratio_pairwise_only"]),
-        # Rank-one diagnostics: with-Jacobian estimate of L_unsafe (no pairwise-only variant is stored).
-        with_jacobian_ratio_over_no_rank_one_ratio=_range(jac["ratio"] / df["ratio_no_rank_one"]),
-        n_rank_one_changes_L_safe=_n_changed(df["L_safe"], df["L_safe_no_rank_one"]),
-        n_rank_one_changes_L_unsafe_with_jacobian=_n_changed(jac["L_unsafe"], df["L_unsafe_no_rank_one"]),
         per_norm_A=[dict(norm_A=float(a), geo_mean=float(np.exp(g.mean())), log_std=float(g.std()))
                     for a, g in log_ratio],
         per_B_Rinv=[dict(norm_B=float(b), norm_Rinv=float(r), n=len(g),
@@ -226,12 +189,9 @@ def main():
     p.add_argument("--out-dir", required=True, help="Directory given to run_experiment.py")
     p.add_argument("--results-dir", default=os.path.join(HERE, "results"))
     p.add_argument("--figures-dir", default=os.path.join(HERE, "figures"))
-    p.add_argument("--ratio", choices=("pairwise", "with-jacobian"), default="pairwise",
-                   help="estimate of L_unsafe: pairwise maximum (the paper's, default) or "
-                        "max(pairwise, Jacobian norm)")
     args = p.parse_args()
 
-    frames = load_results(args.out_dir, args.results_dir, args.ratio)
+    frames = load_results(args.out_dir, args.results_dir)
     summary = {f"m={m}": summarize(df) for m, df in frames.items()}
     summary["all"] = summarize(pd.concat(frames.values(), ignore_index=True))
     with open(os.path.join(args.results_dir, "summary.json"), "w") as f:

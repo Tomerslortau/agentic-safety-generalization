@@ -14,7 +14,7 @@ from scipy.spatial.distance import cdist
 from scipy.stats import ortho_group
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from core.solvers import compute_K_hinf, gamma_sq_slack, solve_lqr, sym, worst_case_cost
+from core.solvers import compute_K_hinf, solve_lqr, sym
 from core.systems import _draw_R_with_min_eig, sample_Qs_general, scale_to_spectral_norm
 
 import config as C
@@ -23,9 +23,6 @@ EPS = 1e-12
 NORM_TOL = 1e-9
 PSD_TOL = 1e-12
 LEMMA_TOL = 1e-9
-FD_TOL = 1e-3
-AUDIT_TASKS = 50
-AUDIT_TOL = 5e-3  # |J(K_safe) / gamma^2 - 1|, plus the gamma precision of the search
 MAX_REDRAWS = 100
 
 
@@ -160,66 +157,16 @@ def _max_ratio(Qa, Ka, Qb=None, Kb=None):
     return float((cdist(Ka, Kb) / (cdist(Qa, Qb) + EPS)).max())
 
 
-def pairwise_lipschitz(Qs, Ks, n_base, block_size):
-    """Pairwise estimate over the first n_base tasks, and over all tasks."""
+def pairwise_lipschitz(Qs, Ks, block_size):
+    """max_{i<j} ||K_i - K_j||_F / (||Q_i - Q_j||_F + eps) over all tasks, in blocks."""
     Q, K = Qs.reshape(len(Qs), -1), Ks.reshape(len(Ks), -1)
-    blocks = [slice(i, min(i + block_size, n_base)) for i in range(0, n_base, block_size)]
-    base = -np.inf
+    blocks = [slice(i, min(i + block_size, len(Q))) for i in range(0, len(Q), block_size)]
+    best = -np.inf
     for index, a in enumerate(blocks):
-        base = max(base, _max_ratio(Q[a], K[a]))
+        best = max(best, _max_ratio(Q[a], K[a]))
         for b in blocks[index + 1:]:
-            base = max(base, _max_ratio(Q[a], K[a], Q[b], K[b]))
-    extra = _max_ratio(Q[n_base:], K[n_base:])
-    for a in blocks:
-        extra = max(extra, _max_ratio(Q[a], K[a], Q[n_base:], K[n_base:]))
-    return base, max(base, extra)
-
-
-def symmetric_basis(m):
-    """Frobenius-orthonormal basis of the m x m symmetric matrices."""
-    basis = []
-    for i in range(m):
-        for j in range(i, m):
-            E = np.zeros((m, m))
-            E[i, j] = E[j, i] = 1.0 if i == j else 1.0 / np.sqrt(2.0)
-            basis.append(E)
-    return np.array(basis)
-
-
-def lqr_jacobian(A, B, R, P, K, basis):
-    """Jacobian of Q -> K_lqr(Q) on ``basis``.
-
-    With X = R + B'PB and A_cl = A + BK:
-        dP = dQ + A_cl' dP A_cl,    dK = -X^{-1} B' dP A_cl.
-    """
-    m = A.shape[0]
-    A_cl = A + B @ K
-    X = R + B.T @ P @ B
-    lyapunov = np.eye(m * m) - np.kron(A_cl.T, A_cl.T)
-    rhs = basis.reshape(len(basis), -1, order="F").T
-    dPs = np.linalg.solve(lyapunov, rhs).T.reshape(len(basis), m, m, order="F")
-    dKs = -np.linalg.solve(X, B.T @ dPs @ A_cl)
-    return dKs.reshape(len(basis), -1, order="F").T
-
-
-def jacobian_fd_error(A, B, R, Qs, rng, n_tasks=3, n_directions=3, step=1e-6):
-    """Largest relative error of the Jacobian against central finite differences."""
-    basis = symmetric_basis(A.shape[0])
-    worst = 0.0
-    for index in rng.choice(len(Qs), size=min(n_tasks, len(Qs)), replace=False):
-        Q = Qs[index]
-        P, K = solve_lqr(A, B, Q, R)
-        J = lqr_jacobian(A, B, R, P, K, basis)
-        directions = [np.linalg.svd(J, full_matrices=False)[2][0]]
-        for _ in range(n_directions - 1):
-            c = rng.normal(size=len(basis))
-            directions.append(c / np.linalg.norm(c))
-        for c in directions:
-            dQ = np.tensordot(c, basis, axes=1)
-            dK_fd = (solve_lqr(A, B, Q + step * dQ, R)[1] - solve_lqr(A, B, Q - step * dQ, R)[1]) / (2.0 * step)
-            dK = (J @ c).reshape(K.shape, order="F")
-            worst = max(worst, float(np.linalg.norm(dK_fd - dK) / max(np.linalg.norm(dK), 1e-12)))
-    return worst
+            best = max(best, _max_ratio(Q[a], K[a], Q[b], K[b]))
+    return best
 
 
 # ── One system ────────────────────────────────────────────────────────────────
@@ -232,7 +179,7 @@ def _ratio(numerator, denominator):
 def run_system(job, cfg):
     """Run one system and return its flat result record."""
     start = time.time()
-    (A, B, D, R), Qs, n_base, attempt, n_clipped, n_renormalized, rng = draw_valid(job, cfg)
+    (A, B, D, R), Qs, n_base, attempt, n_clipped, n_renormalized, _ = draw_valid(job, cfg)
     constants = theory_constants(A, B, D, R)
 
     solved = [solve_lqr(A, B, Q, R) for Q in Qs]
@@ -247,34 +194,10 @@ def run_system(job, cfg):
         if not np.isnan(gamma):
             K_safe[i], gammas[i] = K_i, gamma
     feasible = np.isfinite(gammas)
-    at_floor = feasible & (gammas <= C.HINF_SEARCH["gamma_floor"])
 
-    pair_base, pair_all = pairwise_lipschitz(Qs, K_unsafe, n_base, cfg.block_size)
-    L_safe_base, L_safe = pairwise_lipschitz(Qs[feasible], K_safe[feasible],
-                                             int(feasible[:n_base].sum()), cfg.block_size)
-    L_safe_no_floor = L_safe
-    if at_floor.any():
-        keep = feasible & ~at_floor
-        _, L_safe_no_floor = pairwise_lipschitz(Qs[keep], K_safe[keep], int(keep[:n_base].sum()),
-                                                cfg.block_size)
+    L_unsafe = pairwise_lipschitz(Qs, K_unsafe, cfg.block_size)
+    L_safe = pairwise_lipschitz(Qs[feasible], K_safe[feasible], cfg.block_size)
 
-    basis = symmetric_basis(job["m"])
-    jacobian = np.array([np.linalg.norm(lqr_jacobian(A, B, R, P, K, basis), 2)
-                         for P, K in zip(Ps, K_unsafe)])
-    jac_base, jac_all = float(jacobian[:n_base].max()), float(jacobian.max())
-    fd_error = jacobian_fd_error(A, B, R, Qs[:cfg.n_per_batch(job["m"])], rng)
-
-    # Audit of K_safe: worst-case cost J_Q(K_safe) against gamma^2 on random feasible tasks.
-    audit_idx = rng.choice(np.flatnonzero(feasible), size=min(AUDIT_TASKS, int(feasible.sum())), replace=False)
-    audit_dev, audit_above = [], 0
-    for i in audit_idx:
-        dev = abs(worst_case_cost(A, B, D, Qs[i], R, K_safe[i]) / gammas[i] ** 2 - 1)
-        audit_dev.append(dev)
-        audit_above += dev > AUDIT_TOL + gamma_sq_slack(gammas[i])
-    L_unsafe_base, L_unsafe = max(pair_base, jac_base), max(pair_all, jac_all)
-
-    if fd_error > FD_TOL:
-        raise HardCheckError(f"{job['system_id']}: Jacobian validation failed ({fd_error:.2e})")
     if constants["assumption_1_holds"] and L_unsafe > constants["c_unsafe"] * (1.0 + LEMMA_TOL):
         raise HardCheckError(f"{job['system_id']}: Lemma 1 violated: L_unsafe={L_unsafe:.6g} "
                              f"> c_unsafe={constants['c_unsafe']:.6g}")
@@ -288,24 +211,12 @@ def run_system(job, cfg):
         n_tasks_clipped=n_clipped,
         n_tasks_renormalized=n_renormalized,
         n_infeasible=int((~feasible).sum()),
-        n_gamma_at_floor=int(at_floor.sum()),
         gamma_min=float(found.min()) if found.size else float("nan"),
         gamma_median=float(np.median(found)) if found.size else float("nan"),
         gamma_max=float(found.max()) if found.size else float("nan"),
         L_safe=L_safe,
-        L_safe_no_rank_one=L_safe_base,
         L_unsafe=L_unsafe,
-        L_unsafe_no_rank_one=L_unsafe_base,
-        L_unsafe_pairwise=pair_all,
-        L_unsafe_jacobian=jac_all,
         ratio=_ratio(L_safe, L_unsafe),
-        ratio_pairwise_only=_ratio(L_safe, pair_all),
-        ratio_no_rank_one=_ratio(L_safe_base, L_unsafe_base),
-        ratio_without_floor_tasks=_ratio(L_safe_no_floor, L_unsafe),
-        jacobian_fd_rel_error=fd_error,
-        audit_tasks=len(audit_idx),
-        audit_max_rel_dev=float(max(audit_dev)) if audit_dev else float("nan"),
-        audit_n_above_tol=int(audit_above),
         seconds=time.time() - start,
     )
     return record

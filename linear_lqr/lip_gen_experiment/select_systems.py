@@ -4,8 +4,8 @@ The systems come in bins, one per setting of (||A||_2, ||B||_2), the same settin
 every dimension m, with several seeds (systems) per bin. --spec lists them, one line
 "m A B seed" per system, as for candidates.py spec. Each system's database
 <data-root>/A<a>_B<b>/seed_<s>/n<m> (candidates.py) must hold its ratio.json (ratio.py).
-The Lipschitz ratio of a system is ratio.json's ratio_pairwise_only: L_unsafe is
-estimated like L_safe, by the maximum over all pairs of the system's 800 m^2 tasks.
+The Lipschitz ratio of a system is ratio.json's ratio: L_safe / L_unsafe, each the maximum
+over all pairs of the system's 800 m^2 tasks.
 
 Writes <out-dir>/selection.json (per m, the bins in increasing order of the geometric
 mean of their ratios), <out-dir>/table8_rows.tex (per m, the interval spanned by the
@@ -53,9 +53,7 @@ def main():
         assert meta["num_attempted"] == 800 * m ** 2, f"{db}: not a full database"
         bins.setdefault(m, {}).setdefault((a, b), []).append(dict(
             system_id=os.path.basename(data_root), seed=s, A_norm=a, B_norm=b, db=db, data_root=data_root,
-            ratio=r["ratio_pairwise_only"], ratio_with_jacobian=r["ratio"], L_safe=r["L_safe"],
-            L_unsafe=r["L_unsafe_pairwise"], L_unsafe_jacobian=r["L_unsafe_jacobian"],
-            audit_max_rel_dev=meta.get("audit_max_rel_dev"), skipped=meta["skipped"]))
+            ratio=r["ratio"], L_safe=r["L_safe"], L_unsafe=r["L_unsafe"], skipped=meta["skipped"]))
 
     selection, rows, jobs = {}, [], {}
     for m in sorted(bins):
@@ -84,8 +82,11 @@ def main():
                                    name_prefix=f"{c['system_id']}_"))
 
     os.makedirs(args.out_dir, exist_ok=True)
+    public = {m: dict(sel, ranges=[dict(r, systems=[{k: v for k, v in c.items() if k not in ("db", "data_root")}
+                                                     for c in r["systems"]]) for r in sel["ranges"]])
+              for m, sel in selection.items()}  # no machine-specific paths in the output
     with open(os.path.join(args.out_dir, "selection.json"), "w") as f:
-        json.dump(selection, f, indent=1)
+        json.dump(public, f, indent=1)
     with open(os.path.join(args.out_dir, "table8_rows.tex"), "w") as f:
         f.write("\n".join(rows) + "\n")
     write_jobs([j for key in ORDER for j in jobs.get(key, [])], os.path.join(args.out_dir, "jobs_lipgen.tsv"))

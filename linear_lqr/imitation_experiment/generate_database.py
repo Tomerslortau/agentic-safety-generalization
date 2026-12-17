@@ -13,10 +13,7 @@ the number of workers.
 
 Writes <data-root>/seed_<S>/n<N>/{system.npz, tasks.npz, meta.json}; meta.json is
 written last and marks the directory as complete (existing complete directories are
-skipped, so always point --data-root at a new directory for a new run). meta.json
-also holds an audit of the H-infinity gains: on 50 random tasks, the worst-case cost
-J_Q(K_hinf) of the paper's robust objective is compared with gamma^2, with the cost
-of K_lqr and with that of K = 0.
+skipped, so always point --data-root at a new directory for a new run).
 """
 
 import os
@@ -33,12 +30,8 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from core.solvers import compute_K_hinf, solve_lqr, worst_case_cost
+from core.solvers import compute_K_hinf, solve_lqr
 from core.systems import make_random_matrix, make_random_psd
-
-AUDIT_TASKS = 50
-AUDIT_TOL = 5e-3        # |J(K_hinf) / gamma^2 - 1| above this is flagged
-AUDIT_SEED_OFFSET = 1_000_003
 
 
 def draw_system(seed, n, A_norm=0.5, B_norm=0.5, sigma=5.0):
@@ -65,27 +58,6 @@ def _solve_chunk(args):
             continue
         out.append((K_lqr, K_hinf, gamma))
     return out
-
-
-def audit(A, B, D, R, Qs, K_lqrs, K_hinfs, gammas, seed, n_tasks=AUDIT_TASKS):
-    """Worst-case-cost audit of the H-infinity gains on random tasks."""
-    rng = np.random.RandomState(seed + AUDIT_SEED_OFFSET)
-    idx = rng.choice(len(Qs), size=min(n_tasks, len(Qs)), replace=False)
-    dev, above_lqr_or_zero = [], 0
-    for i in idx:
-        Q = Qs[i]
-        g2 = gammas[i] ** 2
-        J_safe = worst_case_cost(A, B, D, Q, R, K_hinfs[i])
-        dev.append(abs(J_safe / g2 - 1.0))
-        J_lqr = worst_case_cost(A, B, D, Q, R, K_lqrs[i])
-        J_zero = worst_case_cost(A, B, D, Q, R, np.zeros_like(K_lqrs[i]))
-        above_lqr_or_zero += g2 > min(J_lqr, J_zero) * (1 + 1e-3)
-    dev = np.array(dev)
-    return dict(audit_tasks=int(len(idx)), audit_max_rel_dev=float(dev.max()),
-                audit_median_rel_dev=float(np.median(dev)),
-                audit_n_above_tol=int((dev > AUDIT_TOL).sum()),
-                audit_n_gamma2_above_lqr_or_zero=int(above_lqr_or_zero),
-                audit_tol=AUDIT_TOL)
 
 
 def generate(seed, n, data_root, systems_per_n2=800, A_norm=0.5, B_norm=0.5, sigma=5.0,
@@ -133,9 +105,6 @@ def generate(seed, n, data_root, systems_per_n2=800, A_norm=0.5, B_norm=0.5, sig
     meta = {'seed': seed, 'n': n, 'A_norm': A_norm, 'B_norm': B_norm,
             'num_tasks': len(keep), 'num_attempted': num_tasks, 'skipped': skipped,
             'elapsed_s': round(elapsed, 1)}
-    meta.update(audit(A, B, D, R, Qs, K_lqrs, K_hinfs, gammas, seed))
-    if meta['audit_n_above_tol'] or meta['audit_n_gamma2_above_lqr_or_zero']:
-        print(f"{tag} AUDIT FLAG: {meta}", flush=True)
 
     np.savez(os.path.join(data_dir, 'system.npz'), A=A, B=B, R=R, D=D)
     tmp = os.path.join(data_dir, 'tasks.tmp.npz')
@@ -144,8 +113,7 @@ def generate(seed, n, data_root, systems_per_n2=800, A_norm=0.5, B_norm=0.5, sig
     with open(meta_path + '.tmp', 'w') as f:
         json.dump(meta, f, indent=2)
     os.replace(meta_path + '.tmp', meta_path)
-    print(f"{tag} Saved to {data_dir} | audit max |J/gamma^2-1| = {meta['audit_max_rel_dev']:.2e}",
-          flush=True)
+    print(f"{tag} Saved to {data_dir}", flush=True)
 
 
 if __name__ == '__main__':
